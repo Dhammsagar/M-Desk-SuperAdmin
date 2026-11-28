@@ -14,9 +14,11 @@ export const SHELL_RECHECK_MS = 15 * 60_000;
 /** First sign-in only: the temporary password just typed, in memory, to change it (A-07). */
 let temporaryPassword: string | null = null;
 /** Hooks other modules attach (push registration) without import cycles. */
-const listeners = { onReady: [] as (() => void)[], beforeSignOut: [] as (() => Promise<void>)[] };
+const listeners = { onReady: [] as (() => void)[], beforeSignOut: [] as (() => Promise<void>)[], onWipe: [] as (() => void)[] };
 export const onSessionReady = (fn: () => void) => listeners.onReady.push(fn);
 export const beforeSignOut = (fn: () => Promise<void>) => listeners.beforeSignOut.push(fn);
+/** In-memory caches outside React Query (e.g. audit rows for H-03) clear themselves here. */
+export const onWipe = (fn: () => void) => listeners.onWipe.push(fn);
 
 const store = () => useSession.getState();
 
@@ -213,6 +215,7 @@ async function wipe() {
   queryClient.clear();
   await tokenStore.clear();
   clearFileCache();
+  listeners.onWipe.forEach((fn) => fn());
   temporaryPassword = null;
 }
 
