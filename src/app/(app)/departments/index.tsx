@@ -1,5 +1,1 @@
-import { Placeholder } from "@/features/common/Placeholder";
-
-export default function Screen() {
-  return <Placeholder title="Departments" ids="B-05" />;
-}
+export { DepartmentsScreen as default } from "@/features/home/DepartmentsScreens";
