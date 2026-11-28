@@ -1,5 +1,1 @@
-import { Placeholder } from "@/features/common/Placeholder";
-
-export default function Screen() {
-  return <Placeholder title="My account" ids="K-01, K-04" />;
-}
+export { AccountScreen as default } from "@/features/account/AccountScreens";
