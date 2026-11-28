@@ -1,5 +1,1 @@
-import { Placeholder } from "@/features/common/Placeholder";
-
-export default function Screen() {
-  return <Placeholder title="Email routing" ids="J-07" />;
-}
+export { RoutingScreen as default } from "@/features/settings/SettingsScreens";

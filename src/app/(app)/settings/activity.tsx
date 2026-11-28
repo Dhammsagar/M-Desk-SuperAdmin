@@ -1,5 +1,1 @@
-import { Placeholder } from "@/features/common/Placeholder";
-
-export default function Screen() {
-  return <Placeholder title="Email activity" ids="J-08" />;
-}
+export { ActivityScreen as default } from "@/features/settings/SettingsScreens";
