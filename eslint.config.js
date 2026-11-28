@@ -1,0 +1,18 @@
+// https://docs.expo.dev/guides/using-eslint/
+const { defineConfig } = require("eslint/config");
+const expoConfig = require("eslint-config-expo/flat");
+const prettier = require("eslint-plugin-prettier/recommended");
+
+module.exports = defineConfig([
+  expoConfig,
+  prettier,
+  {
+    ignores: ["dist/*", "android/*", "ios/*", ".expo/*", "coverage/*"],
+  },
+  {
+    rules: {
+      "prettier/prettier": "warn",
+      "no-console": ["warn", { allow: ["warn", "error"] }],
+    },
+  },
+]);

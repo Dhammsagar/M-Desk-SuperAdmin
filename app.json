@@ -1,0 +1,74 @@
+{
+  "expo": {
+    "name": "M-DESK Admin",
+    "slug": "mdesk-admin",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "mdeskadmin",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#0E4D33",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.manikstu.mdesk.admin"
+    },
+    "android": {
+      "package": "com.manikstu.mdesk.admin",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0E4D33",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "M-DESK Admin uses Face ID to unlock the app."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0E4D33",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0E4D33",
+          "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "M-DESK Admin uses the camera to scan a document for upload."
+        }
+      ],
+      "expo-sharing",
+      "expo-web-browser",
+      "expo-build-properties",
+      "expo-image"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "router": {}
+    }
+  }
+}
