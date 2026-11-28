@@ -1,0 +1,3 @@
+// Deep link target for the emailed reset link: https://<web>/login/reset-password#token=…
+// (+native-intent turns the fragment into ?token=) → A-07 in reset mode.
+export { default } from "@/features/auth/SetPasswordScreen";
