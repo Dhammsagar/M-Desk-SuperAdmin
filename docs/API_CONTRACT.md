@@ -757,6 +757,10 @@ Body `{ policy: "ENVIRONMENT" | "FAIL" }`. 200 `{ policy }`.
 
 ## 7. GAPS
 
+> **Status (build Step 1):** G-01, G-02, G-03 and G-04 are implemented on the `M-Desk_be` branch
+> `feature/mobile-bearer-auth` (bearer sessions, `/api/devices` with per-device topics, FCM with generic
+> text, push for new Critical/High alerts). The rest are open; the app works around them as noted.
+
 What the designs need that the backend does not provide. **Blocking** = the screen can't work
 as designed without a backend change. **Workaround** = the app can ship with a client-side
 fallback that keeps the server as the source of truth.
@@ -786,6 +790,7 @@ fallback that keeps the server as the source of truth.
 | G-21 | A-08, K-02 | Password change ends the current session too | Workaround | App signs in again with the new password (2.2). Or the server re-issues a session for the caller. |
 | G-22 | H-03 | Audit rows don't record the device (only `detail.ip` on sign-ins) | Low | Add `detail.userAgent` (already stored on `Session`) to `LOGIN_*` rows. |
 | G-23 | B-05, B-06 | No department detail endpoint (head, members list, open approvals count per department) | Medium | `GET /api/departments/:id`. Meanwhile: members from `/api/users` memberships, documents from `/api/dashboard`, open approvals not shown. |
+| G-25 | G-06 | A new version keeps the document status; the design says Published → Revised | Low | Move PUBLISHED → REVISED inside `addDocumentVersion` (same transaction). The app does it with a second call meanwhile. |
 | G-24 | A-05 | Reset link carries the token in the fragment `#token=`, and points at `APP_BASE_URL` (web). Android App Links must verify that web domain (`/.well-known/assetlinks.json` on the web host). | Config | Serve `assetlinks.json` on the M-DESK web domain; the app parses `#token=`. |
 
 ---
