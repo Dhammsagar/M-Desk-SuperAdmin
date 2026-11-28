@@ -53,7 +53,8 @@ export function senderFormErrors(f: SenderForm, opts: { editing: boolean; passwo
   const port = Number(f.port);
   if (!Number.isInteger(port) || port < 1 || port > 65535) e.port = "1–65535";
   if (!f.username.trim()) e.username = "SMTP username is required";
-  if ((!opts.editing || opts.passwordNeeded) && !f.password) e.password = opts.editing ? "Re-enter the password when changing host, port or username" : "SMTP password is required";
+  if ((!opts.editing || opts.passwordNeeded) && !f.password)
+    e.password = opts.editing ? "Re-enter the password when changing host, port or username" : "SMTP password is required";
   if (!EMAIL.test(f.fromEmail.trim())) e.fromEmail = "Sender email must be a valid address";
   if (!f.fromName.trim()) e.fromName = "Sender display name is required";
   else if (/[<>"]/.test(f.fromName)) e.fromName = 'No < > or " in the display name';

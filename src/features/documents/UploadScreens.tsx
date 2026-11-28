@@ -6,7 +6,22 @@ import * as ImagePicker from "expo-image-picker";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, FolderOpen, Paperclip, Upload } from "lucide-react-native";
 import { checkUpload, documentsApi, errorMessage, MAX_UPLOAD_BYTES, qk, type UploadFile } from "@/api";
-import { AppBar, Banner, Body, Button, Card, ErrorState, OptionSheet, PinnedBottomAction, Screen, SelectField, SkeletonList, Text, TextField, toast } from "@/components";
+import {
+  AppBar,
+  Banner,
+  Body,
+  Button,
+  Card,
+  ErrorState,
+  OptionSheet,
+  PinnedBottomAction,
+  Screen,
+  SelectField,
+  SkeletonList,
+  Text,
+  TextField,
+  toast,
+} from "@/components";
 import type { Level } from "@/types/api";
 import { colors, radius, spacing } from "@/theme";
 import { formatBytes } from "@/utils/format";
@@ -65,7 +80,13 @@ function FilePickerCard({ file, onPick, testID }: { file: UploadFile | null; onP
           <Button label="Camera" icon={Camera} variant="secondary" onPress={() => choose("camera")} style={{ flex: 1 }} />
         </View>
       )}
-      {error ? <Banner tone="red" testID="file-error">{error}</Banner> : <Text variant="caption">Up to 10 MB. PDF, Office, CSV, TXT or an image. The server checks the type.</Text>}
+      {error ? (
+        <Banner tone="red" testID="file-error">
+          {error}
+        </Banner>
+      ) : (
+        <Text variant="caption">Up to 10 MB. PDF, Office, CSV, TXT or an image. The server checks the type.</Text>
+      )}
     </View>
   );
 }
@@ -105,7 +126,11 @@ export function UploadScreen() {
           <ErrorState message={errorMessage(lists.error)} onRetry={() => void lists.refetch()} />
         ) : (
           <>
-            {m.isError ? <Banner tone="red" testID="upload-error">{errorMessage(m.error)}</Banner> : null}
+            {m.isError ? (
+              <Banner tone="red" testID="upload-error">
+                {errorMessage(m.error)}
+              </Banner>
+            ) : null}
             <FilePickerCard
               file={file}
               onPick={(f) => {
@@ -121,8 +146,36 @@ export function UploadScreen() {
             {LEVEL_INFO.map((l) => {
               const on = level === l.level;
               return (
-                <Pressable key={l.level} onPress={() => setLevel(l.level)} accessibilityRole="radio" accessibilityState={{ checked: on }} testID={`level-${l.level}`} style={{ flexDirection: "row", gap: 10, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: on ? colors.primary500 : colors.border, backgroundColor: on ? colors.primary50 : colors.surface }}>
-                  <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: on ? colors.primary500 : colors.borderStrong, alignItems: "center", justifyContent: "center", marginTop: 1 }}>{on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary500 }} /> : null}</View>
+                <Pressable
+                  key={l.level}
+                  onPress={() => setLevel(l.level)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  testID={`level-${l.level}`}
+                  style={{
+                    flexDirection: "row",
+                    gap: 10,
+                    padding: spacing.md,
+                    borderRadius: radius.md,
+                    borderWidth: 1,
+                    borderColor: on ? colors.primary500 : colors.border,
+                    backgroundColor: on ? colors.primary50 : colors.surface,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 20,
+                      height: 20,
+                      borderRadius: 10,
+                      borderWidth: 2,
+                      borderColor: on ? colors.primary500 : colors.borderStrong,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      marginTop: 1,
+                    }}
+                  >
+                    {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary500 }} /> : null}
+                  </View>
                   <View style={{ flex: 1 }}>
                     <Text variant="bodyStrong" color={l.level === "L4" ? colors.dangerDark : undefined}>
                       {l.label}
@@ -138,7 +191,15 @@ export function UploadScreen() {
       <PinnedBottomAction>
         <Button label="Upload" icon={Upload} onPress={() => m.mutate()} disabled={!ready} loading={m.isPending} style={{ flex: 1 }} testID="upload-submit" />
       </PinnedBottomAction>
-      <OptionSheet visible={picker} onClose={() => setPicker(false)} title="Department" searchable value={departmentId} options={depts.map((d) => ({ value: d.id, label: `${d.number} · ${d.name}` }))} onSelect={(v) => (setDepartmentId(v), setPicker(false))} />
+      <OptionSheet
+        visible={picker}
+        onClose={() => setPicker(false)}
+        title="Department"
+        searchable
+        value={departmentId}
+        options={depts.map((d) => ({ value: d.id, label: `${d.number} · ${d.name}` }))}
+        onSelect={(v) => (setDepartmentId(v), setPicker(false))}
+      />
     </Screen>
   );
 }
@@ -179,11 +240,27 @@ export function NewVersionScreen() {
       <Body>
         {m.isError ? <Banner tone="red">{errorMessage(m.error)}</Banner> : null}
         <FilePickerCard file={file} onPick={setFile} />
-        <TextField label="What changed?" required multiline value={note} onChangeText={setNote} error={note && !noteOk ? "Change note is required (at least 3 characters)" : null} testID="change-note" />
+        <TextField
+          label="What changed?"
+          required
+          multiline
+          value={note}
+          onChangeText={setNote}
+          error={note && !noteOk ? "Change note is required (at least 3 characters)" : null}
+          testID="change-note"
+        />
         <Banner tone="info">{`This becomes v${next}.${doc?.status === "PUBLISHED" ? " The document is Published, so it moves to Revised until reviewed again." : ""} The old version and its file stay as they were.`}</Banner>
       </Body>
       <PinnedBottomAction>
-        <Button label={`Upload v${next}`} icon={Upload} onPress={() => m.mutate()} disabled={!file || !noteOk} loading={m.isPending} style={{ flex: 1 }} testID="upload-version" />
+        <Button
+          label={`Upload v${next}`}
+          icon={Upload}
+          onPress={() => m.mutate()}
+          disabled={!file || !noteOk}
+          loading={m.isPending}
+          style={{ flex: 1 }}
+          testID="upload-version"
+        />
       </PinnedBottomAction>
     </Screen>
   );

@@ -77,10 +77,38 @@ export default function UsersScreen() {
         <>
           <View style={{ padding: spacing.lg, paddingBottom: spacing.sm, gap: spacing.md }}>
             <TileGrid>
-              <StatTile value={formatCount(stats.users)} label="Users" caption={`${d.departments.length} departments`} icon={Users} tint="blue" onPress={() => router.setParams({ seg: "users", status: "any" })} />
-              <StatTile value={formatCount(stats.active)} label="Active" caption={`${stats.disabled} disabled`} icon={UserCheck} tint="green" onPress={() => router.setParams({ seg: "users", status: "active" })} />
-              <StatTile value={stats.invites} label="Invites pending" caption="Password not set yet" icon={Mail} tint="amber" onPress={() => router.setParams({ seg: "users", status: "invite" })} />
-              <StatTile value={stats.grants} label="Active grants" caption={`${stats.grantsEnded} expired or revoked`} icon={ShieldCheck} tint="violet" onPress={() => router.setParams({ seg: "grants" })} />
+              <StatTile
+                value={formatCount(stats.users)}
+                label="Users"
+                caption={`${d.departments.length} departments`}
+                icon={Users}
+                tint="blue"
+                onPress={() => router.setParams({ seg: "users", status: "any" })}
+              />
+              <StatTile
+                value={formatCount(stats.active)}
+                label="Active"
+                caption={`${stats.disabled} disabled`}
+                icon={UserCheck}
+                tint="green"
+                onPress={() => router.setParams({ seg: "users", status: "active" })}
+              />
+              <StatTile
+                value={stats.invites}
+                label="Invites pending"
+                caption="Password not set yet"
+                icon={Mail}
+                tint="amber"
+                onPress={() => router.setParams({ seg: "users", status: "invite" })}
+              />
+              <StatTile
+                value={stats.grants}
+                label="Active grants"
+                caption={`${stats.grantsEnded} expired or revoked`}
+                icon={ShieldCheck}
+                tint="violet"
+                onPress={() => router.setParams({ seg: "grants" })}
+              />
             </TileGrid>
             <SegmentedControl<Seg>
               value={seg}
@@ -92,7 +120,18 @@ export default function UsersScreen() {
               ]}
             />
           </View>
-          {seg === "users" ? <UsersList dir={d} refreshing={q.isRefetching} onRefresh={() => void q.refetch()} initial={{ dept: params.dept || null, role: params.role || null, status: STATUSES.includes(params.status as UserStatusFilter) ? (params.status as UserStatusFilter) : "any" }} /> : null}
+          {seg === "users" ? (
+            <UsersList
+              dir={d}
+              refreshing={q.isRefetching}
+              onRefresh={() => void q.refetch()}
+              initial={{
+                dept: params.dept || null,
+                role: params.role || null,
+                status: STATUSES.includes(params.status as UserStatusFilter) ? (params.status as UserStatusFilter) : "any",
+              }}
+            />
+          ) : null}
           {seg === "roles" ? <RolesList dir={d} /> : null}
           {seg === "grants" ? <GrantsList dir={d} now={now} refreshing={q.isRefetching} onRefresh={() => void q.refetch()} /> : null}
         </>
@@ -107,7 +146,23 @@ function UserCard({ u, onPress }: { u: User; onPress: () => void }) {
   const chips = u.memberships.slice(0, 2);
   const extra = u.memberships.length - chips.length;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" testID={`user-${u.id}`} style={({ pressed }) => [{ flexDirection: "row", gap: 12, padding: spacing.md, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: "center" }, pressed && { backgroundColor: colors.canvas }]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      testID={`user-${u.id}`}
+      style={({ pressed }) => [
+        {
+          flexDirection: "row",
+          gap: 12,
+          padding: spacing.md,
+          backgroundColor: colors.surface,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.border,
+          alignItems: "center",
+        },
+        pressed && { backgroundColor: colors.canvas },
+      ]}
+    >
       <Avatar name={u.name} size={40} />
       <View style={{ flex: 1, gap: 3 }}>
         <Text variant="bodyStrong" numberOfLines={1}>
@@ -134,7 +189,17 @@ function UserCard({ u, onPress }: { u: User; onPress: () => void }) {
 }
 
 /* E-01 + E-02 */
-function UsersList({ dir, refreshing, onRefresh, initial }: { dir: Directory; refreshing: boolean; onRefresh: () => void; initial: { dept: string | null; role: string | null; status: UserStatusFilter } }) {
+function UsersList({
+  dir,
+  refreshing,
+  onRefresh,
+  initial,
+}: {
+  dir: Directory;
+  refreshing: boolean;
+  onRefresh: () => void;
+  initial: { dept: string | null; role: string | null; status: UserStatusFilter };
+}) {
   const [q, setQ] = useState("");
   const [sheet, setSheet] = useState(false);
   const f = { q, ...initial };
@@ -144,10 +209,22 @@ function UsersList({ dir, refreshing, onRefresh, initial }: { dir: Directory; re
   return (
     <>
       <View style={{ paddingHorizontal: spacing.lg, gap: spacing.sm }}>
-        <SearchField value={q} onChangeText={setQ} placeholder="Search name or email" right={<FilterButton compact active={active} onPress={() => setSheet(true)} />} testID="user-search" />
+        <SearchField
+          value={q}
+          onChangeText={setQ}
+          placeholder="Search name or email"
+          right={<FilterButton compact active={active} onPress={() => setSheet(true)} />}
+          testID="user-search"
+        />
         {active ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-            {f.status !== "any" ? <Chip label={{ active: "Active", invite: "Invite pending", disabled: "Disabled" }[f.status as "active"]} selected onPress={() => router.setParams({ status: "any" })} /> : null}
+            {f.status !== "any" ? (
+              <Chip
+                label={{ active: "Active", invite: "Invite pending", disabled: "Disabled" }[f.status as "active"]}
+                selected
+                onPress={() => router.setParams({ status: "any" })}
+              />
+            ) : null}
             {f.role ? <Chip label={roleLabel(f.role)} selected onPress={() => router.setParams({ role: "" })} /> : null}
             {deptName ? <Chip label={deptName} selected onPress={() => router.setParams({ dept: "" })} /> : null}
             <Chip label="Clear" onPress={() => router.setParams({ status: "any", role: "", dept: "" })} />
@@ -158,7 +235,14 @@ function UsersList({ dir, refreshing, onRefresh, initial }: { dir: Directory; re
         data={shown}
         keyExtractor={(u) => u.id}
         initialNumToRender={25}
-        contentContainerStyle={{ margin: spacing.lg, marginBottom: 96, borderRadius: 14, overflow: "hidden", borderWidth: shown.length ? 1 : 0, borderColor: colors.border }}
+        contentContainerStyle={{
+          margin: spacing.lg,
+          marginBottom: 96,
+          borderRadius: 14,
+          overflow: "hidden",
+          borderWidth: shown.length ? 1 : 0,
+          borderColor: colors.border,
+        }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary500} />}
         ListEmptyComponent={<EmptyState tone="grey" icon={Users} title="No users match" message="Try another name or clear the filters." />}
         renderItem={({ item }) => <UserCard u={item} onPress={() => router.push(`/users/${item.id}`)} />}
@@ -168,7 +252,17 @@ function UsersList({ dir, refreshing, onRefresh, initial }: { dir: Directory; re
   );
 }
 
-function UserFilterSheet({ visible, onClose, dir, initial }: { visible: boolean; onClose: () => void; dir: Directory; initial: { dept: string | null; role: string | null; status: UserStatusFilter } }) {
+function UserFilterSheet({
+  visible,
+  onClose,
+  dir,
+  initial,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  dir: Directory;
+  initial: { dept: string | null; role: string | null; status: UserStatusFilter };
+}) {
   const [status, setStatus] = useState(initial.status);
   const [role, setRole] = useState(initial.role);
   const [dept, setDept] = useState(initial.dept);
@@ -183,14 +277,24 @@ function UserFilterSheet({ visible, onClose, dir, initial }: { visible: boolean;
       footer={
         <>
           <Button label="Clear" variant="secondary" onPress={() => (setStatus("any"), setRole(null), setDept(null))} style={{ flex: 1 }} />
-          <Button label={`Show ${count} user${count === 1 ? "" : "s"}`} onPress={() => (router.setParams({ status, role: role ?? "", dept: dept ?? "" }), onClose())} style={{ flex: 1.3 }} testID="apply-user-filters" />
+          <Button
+            label={`Show ${count} user${count === 1 ? "" : "s"}`}
+            onPress={() => (router.setParams({ status, role: role ?? "", dept: dept ?? "" }), onClose())}
+            style={{ flex: 1.3 }}
+            testID="apply-user-filters"
+          />
         </>
       }
     >
       <Text variant="overline">STATUS</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {(["any", "active", "invite", "disabled"] as const).map((s) => (
-          <Chip key={s} label={{ any: "Any", active: "Active", invite: "Invite pending", disabled: "Disabled" }[s]} selected={status === s} onPress={() => setStatus(s)} />
+          <Chip
+            key={s}
+            label={{ any: "Any", active: "Active", invite: "Invite pending", disabled: "Disabled" }[s]}
+            selected={status === s}
+            onPress={() => setStatus(s)}
+          />
         ))}
       </View>
       <Text variant="overline">ROLE</Text>
@@ -200,7 +304,15 @@ function UserFilterSheet({ visible, onClose, dir, initial }: { visible: boolean;
         ))}
       </ScrollView>
       <SelectField label="Department" value={dir.departments.find((x) => x.id === dept)?.name ?? "All departments"} onPress={() => setPicker(true)} />
-      <OptionSheet visible={picker} onClose={() => setPicker(false)} title="Department" searchable value={dept ?? "ALL"} options={[{ value: "ALL", label: "All departments" }, ...dir.departments.map((x) => ({ value: x.id, label: `${x.number} · ${x.name}` }))]} onSelect={(v) => (setDept(v === "ALL" ? null : v), setPicker(false))} />
+      <OptionSheet
+        visible={picker}
+        onClose={() => setPicker(false)}
+        title="Department"
+        searchable
+        value={dept ?? "ALL"}
+        options={[{ value: "ALL", label: "All departments" }, ...dir.departments.map((x) => ({ value: x.id, label: `${x.number} · ${x.name}` }))]}
+        onSelect={(v) => (setDept(v === "ALL" ? null : v), setPicker(false))}
+      />
     </BottomSheet>
   );
 }
@@ -208,7 +320,7 @@ function UserFilterSheet({ visible, onClose, dir, initial }: { visible: boolean;
 /* E-03 */
 function RolesList({ dir }: { dir: Directory }) {
   const order = ROLE_INFO.map((r) => r.role);
-  const roles = [...dir.roles].sort((a, b) => (order.indexOf(a) + 100 * Number(order.indexOf(a) < 0)) - (order.indexOf(b) + 100 * Number(order.indexOf(b) < 0)));
+  const roles = [...dir.roles].sort((a, b) => order.indexOf(a) + 100 * Number(order.indexOf(a) < 0) - (order.indexOf(b) + 100 * Number(order.indexOf(b) < 0)));
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xs, gap: spacing.sm, paddingBottom: 32 }}>
       {roles.map((r) => {
@@ -242,7 +354,14 @@ function GrantsList({ dir, now, refreshing, onRefresh }: { dir: Directory; now: 
     <>
       <View style={{ flexDirection: "row", gap: 8, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
         {(["ACTIVE", "EXPIRED", "REVOKED"] as const).map((s) => (
-          <Chip key={s} label={{ ACTIVE: "Active", EXPIRED: "Expired", REVOKED: "Revoked" }[s]} count={count(s)} selected={state === s} onPress={() => setState(s)} testID={`grants-${s}`} />
+          <Chip
+            key={s}
+            label={{ ACTIVE: "Active", EXPIRED: "Expired", REVOKED: "Revoked" }[s]}
+            count={count(s)}
+            selected={state === s}
+            onPress={() => setState(s)}
+            testID={`grants-${s}`}
+          />
         ))}
       </View>
       <FlatList
@@ -264,13 +383,24 @@ function GrantsList({ dir, now, refreshing, onRefresh }: { dir: Directory; now: 
                   {g.userName} · “{g.reason}”
                 </Text>
                 <Text variant="caption">
-                  By {g.grantedByName} · {g.revokedAt ? `revoked ${formatISTDate(g.revokedAt)}` : g.expiresAt ? `${state === "EXPIRED" ? "ended" : "until"} ${formatISTDate(g.expiresAt)}` : "no end date"}
+                  By {g.grantedByName} ·{" "}
+                  {g.revokedAt
+                    ? `revoked ${formatISTDate(g.revokedAt)}`
+                    : g.expiresAt
+                      ? `${state === "EXPIRED" ? "ended" : "until"} ${formatISTDate(g.expiresAt)}`
+                      : "no end date"}
                 </Text>
               </View>
               <View style={{ alignItems: "flex-end", gap: 6 }}>
                 <StatusPill status={state} />
                 {state === "ACTIVE" && dir.isSuperAdmin ? (
-                  <Pressable onPress={() => setRevoking(g)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Revoke ${actionLabel(g.action)} for ${g.userName}`} testID={`revoke-${g.id}`}>
+                  <Pressable
+                    onPress={() => setRevoking(g)}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Revoke ${actionLabel(g.action)} for ${g.userName}`}
+                    testID={`revoke-${g.id}`}
+                  >
                     <Text variant="captionStrong" color={colors.dangerDark}>
                       Revoke
                     </Text>
@@ -311,7 +441,8 @@ export function RevokeSheet({ grant, onClose }: { grant: Pick<Grant, "id" | "act
       message={
         grant ? (
           <Text>
-            <Text variant="bodyStrong">{grant.userName}</Text> loses <Text variant="bodyStrong">{actionLabel(grant.action)}</Text> on <Text variant="bodyStrong">{grant.departmentName}</Text> straight away. The grant stays in the list as Revoked.
+            <Text variant="bodyStrong">{grant.userName}</Text> loses <Text variant="bodyStrong">{actionLabel(grant.action)}</Text> on{" "}
+            <Text variant="bodyStrong">{grant.departmentName}</Text> straight away. The grant stays in the list as Revoked.
           </Text>
         ) : null
       }

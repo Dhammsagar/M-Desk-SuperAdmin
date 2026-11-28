@@ -6,7 +6,8 @@ export type GrantInput = { userId: string; departmentId: string; action: Action 
 
 export const usersApi = {
   directory: () => get("/users", directorySchema),
-  create: (input: { name: string; email: string; roleName: string }) => send("post", "/users", z.looseObject({ id: z.string(), email: z.string(), invitationSent: z.boolean() }), input),
+  create: (input: { name: string; email: string; roleName: string }) =>
+    send("post", "/users", z.looseObject({ id: z.string(), email: z.string(), invitationSent: z.boolean() }), input),
   resendInvite: (userId: string) => send("post", "/users/invitation", anyOk, { userId }),
   update: (input: { userId: string; status?: "ACTIVE" | "DISABLED"; name?: string; roleName?: string }) => send("patch", "/users", anyOk, input),
   remove: (userId: string) => send("delete", "/users", anyOk, { userId }),
@@ -20,7 +21,14 @@ export const usersApi = {
       anyOk,
       g.action === "ALL"
         ? { userId: g.userId, departmentId: g.departmentId, action: "ALL", reason: g.reason, ...(g.expiresAt ? { expiresAt: g.expiresAt } : {}) }
-        : { userId: g.userId, departmentId: g.departmentId, action: g.action, reason: g.reason, ...(g.expiresAt ? { expiresAt: g.expiresAt } : {}), ...(g.namedL4 ? { namedL4: true } : {}) },
+        : {
+            userId: g.userId,
+            departmentId: g.departmentId,
+            action: g.action,
+            reason: g.reason,
+            ...(g.expiresAt ? { expiresAt: g.expiresAt } : {}),
+            ...(g.namedL4 ? { namedL4: true } : {}),
+          },
     ),
   revoke: (grantId: string) => send("delete", "/permissions", anyOk, { grantId }),
 };

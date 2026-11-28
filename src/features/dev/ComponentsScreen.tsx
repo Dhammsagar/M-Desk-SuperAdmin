@@ -92,9 +92,25 @@ export default function ComponentsScreen() {
         </View>
 
         <SectionHeader title="Segmented control and tab chips" caps />
-        <SegmentedControl value={seg} onChange={setSeg} options={[{ value: "users", label: "Users" }, { value: "roles", label: "Roles" }, { value: "grants", label: "Grants" }]} />
+        <SegmentedControl
+          value={seg}
+          onChange={setSeg}
+          options={[
+            { value: "users", label: "Users" },
+            { value: "roles", label: "Roles" },
+            { value: "grants", label: "Grants" },
+          ]}
+        />
         <View style={{ marginHorizontal: -16 }}>
-          <TabChips value={tab} onChange={setTab} options={[{ value: "all", label: "All", count: 57 }, { value: "critical", label: "Critical", count: 2 }, { value: "resolved", label: "Resolved" }]} />
+          <TabChips
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "all", label: "All", count: 57 },
+              { value: "critical", label: "Critical", count: 2 },
+              { value: "resolved", label: "Resolved" },
+            ]}
+          />
         </View>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Chip label="Critical" selected />
@@ -104,7 +120,15 @@ export default function ComponentsScreen() {
 
         <SectionHeader title="Tiles" caps />
         <TileGrid>
-          <KpiTile label="Overdue tasks" value={14} caption="Field Ops carries the most" footer="as of 28 Nov · Dept heads · daily" icon={ClipboardList} tint="red" onPress={() => {}} />
+          <KpiTile
+            label="Overdue tasks"
+            value={14}
+            caption="Field Ops carries the most"
+            footer="as of 28 Nov · Dept heads · daily"
+            icon={ClipboardList}
+            tint="red"
+            onPress={() => {}}
+          />
           <KpiTile label="Headcount" value={168} caption="+4 this month" icon={Users} tint="green" onPress={() => {}} stale />
           <StatTile value={168} label="Users" caption="12 departments" icon={Users} tint="blue" />
           <StatTile value={64} label="Denied" caption="Blocked access" icon={ShieldAlert} tint="red" alarm />
@@ -117,12 +141,32 @@ export default function ComponentsScreen() {
 
         <SectionHeader title="Charts" caps />
         <Card>
-          <LineChart labels={["1 Nov", "8 Nov", "15 Nov", "22 Nov", "28"]} series={[{ name: "Documents", values: [120, 180, 230, 320, 412], color: colors.primary700, fill: true }, { name: "Users", values: [90, 110, 130, 150, 168], color: "#D8A23A" }]} />
+          <LineChart
+            labels={["1 Nov", "8 Nov", "15 Nov", "22 Nov", "28"]}
+            series={[
+              { name: "Documents", values: [120, 180, 230, 320, 412], color: colors.primary700, fill: true },
+              { name: "Users", values: [90, 110, 130, 150, 168], color: "#D8A23A" },
+            ]}
+          />
         </Card>
         <Card style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
-          <Donut centerValue="412" centerLabel="docs" slices={[{ name: "Published", value: 198, color: DOC_STATUS_COLORS.PUBLISHED }, { name: "Approved", value: 91, color: DOC_STATUS_COLORS.APPROVED }, { name: "In Review", value: 74, color: DOC_STATUS_COLORS.IN_REVIEW }, { name: "Draft", value: 49, color: DOC_STATUS_COLORS.DRAFT }]} />
+          <Donut
+            centerValue="412"
+            centerLabel="docs"
+            slices={[
+              { name: "Published", value: 198, color: DOC_STATUS_COLORS.PUBLISHED },
+              { name: "Approved", value: 91, color: DOC_STATUS_COLORS.APPROVED },
+              { name: "In Review", value: 74, color: DOC_STATUS_COLORS.IN_REVIEW },
+              { name: "Draft", value: 49, color: DOC_STATUS_COLORS.DRAFT },
+            ]}
+          />
           <View style={{ flex: 1 }}>
-            <Legend items={[{ name: "Published", value: 198, color: DOC_STATUS_COLORS.PUBLISHED }, { name: "Draft", value: 49, color: DOC_STATUS_COLORS.DRAFT }]} />
+            <Legend
+              items={[
+                { name: "Published", value: 198, color: DOC_STATUS_COLORS.PUBLISHED },
+                { name: "Draft", value: 49, color: DOC_STATUS_COLORS.DRAFT },
+              ]}
+            />
           </View>
         </Card>
 
@@ -135,7 +179,13 @@ export default function ComponentsScreen() {
 
         <SectionHeader title="Lists, avatars, progress" caps />
         <Card padded={false}>
-          <ListRow title="Procurement SOP v3" subtitle="Procurement & Vendor · 27 Nov" left={<Avatar name="Sasmita Rout" />} right={<StatusPill status="IN_REVIEW" />} onPress={() => {}} />
+          <ListRow
+            title="Procurement SOP v3"
+            subtitle="Procurement & Vendor · 27 Nov"
+            left={<Avatar name="Sasmita Rout" />}
+            right={<StatusPill status="IN_REVIEW" />}
+            onPress={() => {}}
+          />
           <ListRow title="Travel Policy v2.0" subtitle="HR & Administration" left={<FileText size={20} color={colors.primary700} />} onPress={() => {}} last />
         </Card>
         <Card>
@@ -146,7 +196,13 @@ export default function ComponentsScreen() {
           <Stepper steps={["Open", "Acknowledged", "Resolved"]} step={2} />
         </Card>
         <Card>
-          <Timeline items={[{ title: "Manager approved", caption: "26 Nov", state: "done" }, { title: "Waiting on you", caption: "since 27 Nov", state: "current" }, { title: "Done", state: "todo" }]} />
+          <Timeline
+            items={[
+              { title: "Manager approved", caption: "26 Nov", state: "done" },
+              { title: "Waiting on you", caption: "since 27 Nov", state: "current" },
+              { title: "Done", state: "todo" },
+            ]}
+          />
         </Card>
         <Card>
           <Skeleton width="70%" />
@@ -157,7 +213,11 @@ export default function ComponentsScreen() {
         <SectionHeader title="Sheets and toast" caps />
         <Button label="Open bottom sheet" variant="secondary" onPress={() => setSheet(true)} />
         <Button label="Open confirm sheet" variant="secondary" icon={AlertTriangle} onPress={() => setConfirm(true)} />
-        <Button label="Show toast" variant="secondary" onPress={() => toast.success("Invite emailed to bijay.sahoo@…", { label: "Add department", onPress: () => {} })} />
+        <Button
+          label="Show toast"
+          variant="secondary"
+          onPress={() => toast.success("Invite emailed to bijay.sahoo@…", { label: "Add department", onPress: () => {} })}
+        />
         <Text variant="caption">FAB and pinned bottom action are shown on this screen.</Text>
       </Body>
       <FAB label="Add user" icon={Plus} onPress={() => toast.info("FAB tapped")} />
@@ -166,7 +226,12 @@ export default function ComponentsScreen() {
         <Button label="Reject" variant="destructive" style={{ flex: 1 }} />
         <Button label="Approve" style={{ flex: 1 }} />
       </PinnedBottomAction>
-      <BottomSheet visible={sheet} onClose={() => setSheet(false)} title="Filter alerts" footer={<Button label="Apply" onPress={() => setSheet(false)} style={{ flex: 1 }} />}>
+      <BottomSheet
+        visible={sheet}
+        onClose={() => setSheet(false)}
+        title="Filter alerts"
+        footer={<Button label="Apply" onPress={() => setSheet(false)} style={{ flex: 1 }} />}
+      >
         <Text>Sheet content</Text>
       </BottomSheet>
       <ConfirmSheet
@@ -177,7 +242,8 @@ export default function ComponentsScreen() {
         title="Revoke permission?"
         message={
           <Text>
-            <Text variant="bodyStrong">Priyanka Jena</Text> loses <Text variant="bodyStrong">View</Text> on <Text variant="bodyStrong">Finance & Accounts</Text> straight away.
+            <Text variant="bodyStrong">Priyanka Jena</Text> loses <Text variant="bodyStrong">View</Text> on <Text variant="bodyStrong">Finance & Accounts</Text>{" "}
+            straight away.
           </Text>
         }
         confirmLabel="Revoke"

@@ -66,7 +66,11 @@ function LockPanel() {
             <Emblem size={52} light />
           </View>
           <Text style={{ fontFamily: fonts.bold, fontSize: 20, color: "#FFFFFF" }}>M-DESK is locked</Text>
-          {user ? <Text style={{ color: "rgba(255,255,255,0.75)", fontSize: 13, fontFamily: fonts.regular }}>Signed in as {user.name} · {roleLabel(user.role)}</Text> : null}
+          {user ? (
+            <Text style={{ color: "rgba(255,255,255,0.75)", fontSize: 13, fontFamily: fonts.regular }}>
+              Signed in as {user.name} · {roleLabel(user.role)}
+            </Text>
+          ) : null}
         </View>
         <View style={{ flex: 1 }} />
         {error ? <Banner tone="red">{error}</Banner> : null}
@@ -83,7 +87,14 @@ function LockPanel() {
           </View>
         ) : (
           <View style={{ gap: spacing.md, backgroundColor: colors.surface, borderRadius: 16, padding: spacing.lg }}>
-            <PasswordField label="Account password" value={password} onChangeText={setPassword} onSubmitEditing={submitPassword} autoFocus testID="unlock-password" />
+            <PasswordField
+              label="Account password"
+              value={password}
+              onChangeText={setPassword}
+              onSubmitEditing={submitPassword}
+              autoFocus
+              testID="unlock-password"
+            />
             <Button label="Unlock" onPress={submitPassword} disabled={!password} loading={busy} testID="unlock-submit" />
             <Button label="Use fingerprint" variant="secondary" onPress={() => (setMode("bio"), setError(null), void tryBio())} />
             <Button label="Sign out" variant="ghost" onPress={() => void signOut()} />

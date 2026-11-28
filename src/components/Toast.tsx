@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Animated, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AlertCircle, CheckCircle2, Info } from "lucide-react-native";
@@ -32,14 +32,17 @@ export function ToastHost() {
   const current = useToast((s) => s.current);
   const hide = useToast((s) => s.hide);
   const insets = useSafeAreaInsets();
-  const y = useRef(new Animated.Value(0)).current;
+  const [y] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (!current) return;
     Animated.spring(y, { toValue: 1, useNativeDriver: true }).start();
-    const t = setTimeout(() => {
-      Animated.timing(y, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => hide());
-    }, current.action ? 6000 : 4000);
+    const t = setTimeout(
+      () => {
+        Animated.timing(y, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => hide());
+      },
+      current.action ? 6000 : 4000,
+    );
     return () => clearTimeout(t);
   }, [current, hide, y]);
 
@@ -48,7 +51,10 @@ export function ToastHost() {
   return (
     <Animated.View
       pointerEvents="box-none"
-      style={[styles.wrap, { bottom: insets.bottom + 72, opacity: y, transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }]}
+      style={[
+        styles.wrap,
+        { bottom: insets.bottom + 72, opacity: y, transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] },
+      ]}
     >
       <Pressable onPress={hide} accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.toast, shadow.raised]} testID="toast">
         <Icon size={18} color={current.tone === "error" ? "#FCA5A5" : current.tone === "info" ? "#93C5FD" : "#86EFAC"} />
@@ -74,8 +80,16 @@ export function ToastHost() {
 
 const styles = StyleSheet.create({
   wrap: { position: "absolute", left: 16, right: 16 },
-  toast: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#1F2937", borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, minHeight: 48 },
+  toast: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#1F2937",
+    borderRadius: radius.md,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    minHeight: 48,
+  },
   text: { flex: 1, color: "#FFFFFF", fontFamily: fonts.semibold, fontSize: 13 },
   action: { color: "#86EFAC", fontFamily: fonts.bold, fontSize: 13 },
 });
-

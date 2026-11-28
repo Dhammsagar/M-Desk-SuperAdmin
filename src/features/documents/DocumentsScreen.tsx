@@ -85,13 +85,23 @@ export default function DocumentsScreen() {
         right={<IconButton icon={Download} label="Export the register" onPress={() => setSheet("export")} testID="export-documents" />}
       />
       <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.sm }}>
-        <SearchField value={search} onChangeText={setSearch} placeholder="Title contains…" autoFocus={params.focus === "1"} right={<FilterButton compact active={filtersOn} onPress={() => setSheet("filter")} />} testID="doc-search" />
+        <SearchField
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Title contains…"
+          autoFocus={params.focus === "1"}
+          right={<FilterButton compact active={filtersOn} onPress={() => setSheet("filter")} />}
+          testID="doc-search"
+        />
       </View>
       <View style={{ paddingVertical: spacing.sm }}>
         <TabChips<string>
           value={status ?? "all"}
           onChange={(s) => router.setParams({ status: s === "all" ? "" : s })}
-          options={[{ value: "all", label: "All", count: counts.all }, ...DOC_STATUSES.filter((s) => counts[s]).map((s) => ({ value: s, label: STATUS_LABEL[s], count: counts[s] }))]}
+          options={[
+            { value: "all", label: "All", count: counts.all },
+            ...DOC_STATUSES.filter((s) => counts[s]).map((s) => ({ value: s, label: STATUS_LABEL[s], count: counts[s] })),
+          ]}
         />
       </View>
       {list.isLoading ? (
@@ -106,8 +116,21 @@ export default function DocumentsScreen() {
           keyExtractor={(d) => d.id}
           contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: 96, gap: spacing.sm }}
           refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} tintColor={colors.primary500} />}
-          ListEmptyComponent={<EmptyState tone="grey" icon={FileText} title="No documents" message={params.q || status || filtersOn ? "Nothing you can open matches these filters." : "Nothing you can open yet."} />}
-          ListFooterComponent={(list.data?.documents.length ?? 0) >= 100 ? <Text variant="caption" center>Showing the 100 most recently updated. Narrow the search to find older ones.</Text> : undefined}
+          ListEmptyComponent={
+            <EmptyState
+              tone="grey"
+              icon={FileText}
+              title="No documents"
+              message={params.q || status || filtersOn ? "Nothing you can open matches these filters." : "Nothing you can open yet."}
+            />
+          }
+          ListFooterComponent={
+            (list.data?.documents.length ?? 0) >= 100 ? (
+              <Text variant="caption" center>
+                Showing the 100 most recently updated. Narrow the search to find older ones.
+              </Text>
+            ) : undefined
+          }
           renderItem={({ item }) => (
             <Card onPress={() => router.push(`/documents/${item.id}`)} testID={`doc-${item.id}`}>
               <View style={{ flexDirection: "row", gap: spacing.md }}>
@@ -130,14 +153,30 @@ export default function DocumentsScreen() {
         />
       )}
       {canUpload ? <FAB label="Upload" icon={Upload} onPress={() => router.push("/documents/upload")} testID="upload" /> : null}
-      <FilterSheet key={`f-${sheet}`} visible={sheet === "filter"} onClose={() => setSheet(null)} departments={list.data?.departments ?? []} initial={{ departmentId: departmentId ?? null, status: status ?? null, levels }} />
+      <FilterSheet
+        key={`f-${sheet}`}
+        visible={sheet === "filter"}
+        onClose={() => setSheet(null)}
+        departments={list.data?.departments ?? []}
+        initial={{ departmentId: departmentId ?? null, status: status ?? null, levels }}
+      />
       <ExportSheet visible={sheet === "export"} onClose={() => setSheet(null)} count={docs.length} filters={filters} levelsOn={levels.length > 0} />
     </Screen>
   );
 }
 
 /* G-02 */
-function FilterSheet({ visible, onClose, departments, initial }: { visible: boolean; onClose: () => void; departments: { id: string; name: string; number: number }[]; initial: { departmentId: string | null; status: DocStatus | null; levels: Level[] } }) {
+function FilterSheet({
+  visible,
+  onClose,
+  departments,
+  initial,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  departments: { id: string; name: string; number: number }[];
+  initial: { departmentId: string | null; status: DocStatus | null; levels: Level[] };
+}) {
   const [dept, setDept] = useState(initial.departmentId);
   const [status, setStatus] = useState(initial.status);
   const [levels, setLevels] = useState<Level[]>(initial.levels);
@@ -151,7 +190,12 @@ function FilterSheet({ visible, onClose, departments, initial }: { visible: bool
       footer={
         <>
           <Button label="Clear" variant="secondary" onPress={() => (setDept(null), setStatus(null), setLevels([]))} style={{ flex: 1 }} />
-          <Button label="Show documents" onPress={() => (router.setParams({ departmentId: dept ?? "", status: status ?? "", levels: levels.join(",") }), onClose())} style={{ flex: 1.3 }} testID="apply-doc-filters" />
+          <Button
+            label="Show documents"
+            onPress={() => (router.setParams({ departmentId: dept ?? "", status: status ?? "", levels: levels.join(",") }), onClose())}
+            style={{ flex: 1.3 }}
+            testID="apply-doc-filters"
+          />
         </>
       }
     >
@@ -165,16 +209,41 @@ function FilterSheet({ visible, onClose, departments, initial }: { visible: bool
       <Text variant="overline">CONFIDENTIALITY</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {LEVEL_INFO.map((l) => (
-          <Chip key={l.level} label={l.label.replace(" · ", " ")} selected={levels.includes(l.level)} onPress={() => setLevels((x) => (x.includes(l.level) ? x.filter((y) => y !== l.level) : [...x, l.level]))} />
+          <Chip
+            key={l.level}
+            label={l.label.replace(" · ", " ")}
+            selected={levels.includes(l.level)}
+            onPress={() => setLevels((x) => (x.includes(l.level) ? x.filter((y) => y !== l.level) : [...x, l.level]))}
+          />
         ))}
       </ScrollView>
-      <OptionSheet visible={picker} onClose={() => setPicker(false)} title="Department" searchable value={dept ?? "ALL"} options={[{ value: "ALL", label: "All departments" }, ...departments.map((d) => ({ value: d.id, label: `${d.number} · ${d.name}` }))]} onSelect={(v) => (setDept(v === "ALL" ? null : v), setPicker(false))} />
+      <OptionSheet
+        visible={picker}
+        onClose={() => setPicker(false)}
+        title="Department"
+        searchable
+        value={dept ?? "ALL"}
+        options={[{ value: "ALL", label: "All departments" }, ...departments.map((d) => ({ value: d.id, label: `${d.number} · ${d.name}` }))]}
+        onSelect={(v) => (setDept(v === "ALL" ? null : v), setPicker(false))}
+      />
     </BottomSheet>
   );
 }
 
 /* G-08 */
-function ExportSheet({ visible, onClose, count, filters, levelsOn }: { visible: boolean; onClose: () => void; count: number; filters: { q?: string; status?: string; departmentId?: string }; levelsOn: boolean }) {
+function ExportSheet({
+  visible,
+  onClose,
+  count,
+  filters,
+  levelsOn,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  count: number;
+  filters: { q?: string; status?: string; departmentId?: string };
+  levelsOn: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   async function run() {
     setBusy(true);
@@ -188,7 +257,13 @@ function ExportSheet({ visible, onClose, count, filters, levelsOn }: { visible: 
     }
   }
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Export documents register" subtitle={`${count} documents · current filters`} footer={<Button label="Export & share" icon={Download} onPress={run} loading={busy} style={{ flex: 1 }} testID="export-share" />}>
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      title="Export documents register"
+      subtitle={`${count} documents · current filters`}
+      footer={<Button label="Export & share" icon={Download} onPress={run} loading={busy} style={{ flex: 1 }} testID="export-share" />}
+    >
       <Card style={{ borderColor: colors.primary500, backgroundColor: colors.primary50 }}>
         <Text variant="bodyStrong">CSV (Excel)</Text>
         <Text variant="caption">Title, department, level, status, version, dates</Text>
@@ -197,7 +272,9 @@ function ExportSheet({ visible, onClose, count, filters, levelsOn }: { visible: 
         <Text variant="bodyStrong">PDF</Text>
         <Text variant="caption">Printable list · not available from the server yet</Text>
       </Card>
-      {levelsOn ? <Banner tone="grey">The confidentiality filter is applied on the phone only; the export includes every level for the other filters.</Banner> : null}
+      {levelsOn ? (
+        <Banner tone="grey">The confidentiality filter is applied on the phone only; the export includes every level for the other filters.</Banner>
+      ) : null}
       <Banner tone="amber">This export is recorded in the audit log with your name and the filters used.</Banner>
       <AuditedNote text="Goes to the share sheet; nothing is saved on the phone" />
     </BottomSheet>

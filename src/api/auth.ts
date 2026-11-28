@@ -17,7 +17,8 @@ export const authApi = {
   },
   forgotPassword: (email: string) => send("post", "/auth/forgot-password", z.looseObject({ message: z.string() }), { email }, auth),
   validateReset: (token: string) => send("post", "/auth/reset-password/validate", z.looseObject({ valid: z.boolean() }), { token }, auth),
-  resetPassword: (token: string, newPassword: string, confirmPassword: string) => send("post", "/auth/reset-password", anyOk, { token, newPassword, confirmPassword }, auth),
+  resetPassword: (token: string, newPassword: string, confirmPassword: string) =>
+    send("post", "/auth/reset-password", anyOk, { token, newPassword, confirmPassword }, auth),
   changePassword: (currentPassword: string, newPassword: string) => send("post", "/auth/change-password", anyOk, { currentPassword, newPassword }, auth),
   shell: () => get("/shell", shellSchema),
   health: () => http.get("/health", { skipAuthHandling: true, timeout: 5000 }),

@@ -4,7 +4,24 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, FileCheck2, FileText, KeyRound, ListChecks, Umbrella, Wallet } from "lucide-react-native";
 import { errorMessage, qk, workflowsApi } from "@/api";
-import { AppBar, Avatar, Banner, Button, Card, DecisionTag, EmptyState, ErrorState, IconTile, PinnedBottomAction, Screen, SectionHeader, SegmentedControl, SkeletonList, StatusPill, Text } from "@/components";
+import {
+  AppBar,
+  Avatar,
+  Banner,
+  Button,
+  Card,
+  DecisionTag,
+  EmptyState,
+  ErrorState,
+  IconTile,
+  PinnedBottomAction,
+  Screen,
+  SectionHeader,
+  SegmentedControl,
+  SkeletonList,
+  StatusPill,
+  Text,
+} from "@/components";
 import type { WfDefinition, WfDesk, WfRow } from "@/types/api";
 import { useSession } from "@/store/session";
 import { colors, radius, spacing } from "@/theme";
@@ -13,10 +30,19 @@ import { roleLabel } from "@/utils/text";
 import { currentStep, isMoneyType, isOverdue, resolveStep, waitsOnSuperAdmin } from "./rules";
 
 type Seg = "awaiting" | "mine" | "raise";
-const TYPE_ICON: Record<string, typeof FileText> = { leave_request: Umbrella, purchase_requisition: FileText, vendor_invoice: Wallet, document_approval: FileCheck2, it_access: KeyRound };
+const TYPE_ICON: Record<string, typeof FileText> = {
+  leave_request: Umbrella,
+  purchase_requisition: FileText,
+  vendor_invoice: Wallet,
+  document_approval: FileCheck2,
+  it_access: KeyRound,
+};
 export const typeIcon = (key: string) => TYPE_ICON[key] ?? ListChecks;
 
-export function waitingOn(row: { definition: { steps: WfDefinition["steps"] }; currentStep: number; amount: number | null; status: string }, depts: { name: string; slug: string }[]): string {
+export function waitingOn(
+  row: { definition: { steps: WfDefinition["steps"] }; currentStep: number; amount: number | null; status: string },
+  depts: { name: string; slug: string }[],
+): string {
   if (row.status === "REVISION_REQUESTED") return "Returned to the requester";
   const s = currentStep(row as never);
   if (!s) return "—";
@@ -53,7 +79,10 @@ export default function WorkflowsScreen() {
       ) : q.isError || !d ? (
         <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />
       ) : (
-        <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xs, gap: spacing.md, paddingBottom: 32 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={colors.primary500} />}>
+        <ScrollView
+          contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xs, gap: spacing.md, paddingBottom: 32 }}
+          refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={colors.primary500} />}
+        >
           {seg === "awaiting" ? <Awaiting desk={d} now={new Date(q.dataUpdatedAt)} /> : null}
           {seg === "mine" ? <Mine desk={d} /> : null}
           {seg === "raise" ? <ChooseType defs={d.definitions} picked={picked} onPick={setPicked} /> : null}
@@ -61,7 +90,14 @@ export default function WorkflowsScreen() {
       )}
       {seg === "raise" ? (
         <PinnedBottomAction>
-          <Button label="Continue" icon={ArrowRight} disabled={!picked} onPress={() => router.push({ pathname: "/workflows/raise", params: { key: picked! } })} style={{ flex: 1 }} testID="raise-continue" />
+          <Button
+            label="Continue"
+            icon={ArrowRight}
+            disabled={!picked}
+            onPress={() => router.push({ pathname: "/workflows/raise", params: { key: picked! } })}
+            style={{ flex: 1 }}
+            testID="raise-continue"
+          />
         </PinnedBottomAction>
       ) : null}
     </Screen>
@@ -91,7 +127,11 @@ function RequestCard({ row, now, sub }: { row: WfRow; now: Date; sub?: string })
             <Avatar name={i.requester.name} size={22} />
             <Text variant="caption">{i.requester.name}</Text>
           </View>
-          {sub ? <Text variant="caption" color={colors.primary700}>{sub}</Text> : null}
+          {sub ? (
+            <Text variant="caption" color={colors.primary700}>
+              {sub}
+            </Text>
+          ) : null}
         </View>
       </View>
     </Card>
@@ -155,7 +195,18 @@ function Mine({ desk }: { desk: WfDesk }) {
                   ? "Cancelled by you"
                   : `Rejected ${formatISTDay(i.updatedAt)}`;
         return (
-          <Pressable key={i.id} onPress={() => router.push(`/workflows/${i.id}`)} testID={`mine-${i.id}`} style={{ flexDirection: "row", gap: spacing.md, padding: spacing.md, borderBottomWidth: idx === desk.startedByMe.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
+          <Pressable
+            key={i.id}
+            onPress={() => router.push(`/workflows/${i.id}`)}
+            testID={`mine-${i.id}`}
+            style={{
+              flexDirection: "row",
+              gap: spacing.md,
+              padding: spacing.md,
+              borderBottomWidth: idx === desk.startedByMe.length - 1 ? 0 : 1,
+              borderBottomColor: colors.border,
+            }}
+          >
             <IconTile icon={Icon} size={40} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="bodyStrong" numberOfLines={2}>
@@ -188,7 +239,23 @@ function ChooseType({ defs, picked, onPick }: { defs: WfDefinition[]; picked: st
         const Icon = typeIcon(d.key);
         const on = picked === d.key;
         return (
-          <Pressable key={d.key} onPress={() => onPick(d.key)} accessibilityRole="radio" accessibilityState={{ checked: on }} testID={`type-${d.key}`} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: on ? colors.primary500 : colors.border, backgroundColor: on ? colors.primary50 : colors.surface }}>
+          <Pressable
+            key={d.key}
+            onPress={() => onPick(d.key)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            testID={`type-${d.key}`}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: spacing.md,
+              padding: spacing.md,
+              borderRadius: radius.lg,
+              borderWidth: 1,
+              borderColor: on ? colors.primary500 : colors.border,
+              backgroundColor: on ? colors.primary50 : colors.surface,
+            }}
+          >
             <IconTile icon={Icon} size={36} />
             <View style={{ flex: 1 }}>
               <Text variant="bodyStrong">{d.name.split(" →")[0]}</Text>
@@ -197,7 +264,19 @@ function ChooseType({ defs, picked, onPick }: { defs: WfDefinition[]; picked: st
                 {isMoneyType(d.key) ? " · amount" : ""}
               </Text>
             </View>
-            <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? colors.primary500 : colors.borderStrong, alignItems: "center", justifyContent: "center" }}>{on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary500 }} /> : null}</View>
+            <View
+              style={{
+                width: 22,
+                height: 22,
+                borderRadius: 11,
+                borderWidth: 2,
+                borderColor: on ? colors.primary500 : colors.borderStrong,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary500 }} /> : null}
+            </View>
           </Pressable>
         );
       })}

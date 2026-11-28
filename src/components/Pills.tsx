@@ -60,7 +60,11 @@ const STATUS: Record<string, { label: string; palette: Palette }> = {
   NEW: { label: "NEW", palette: pill.green },
 };
 
-export const prettify = (s: string) => s.replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
+export const prettify = (s: string) =>
+  s
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/^./, (c) => c.toUpperCase());
 
 export function statusInfo(status: string) {
   return STATUS[status] ?? { label: prettify(status), palette: pill.grey };
@@ -97,7 +101,19 @@ export function DecisionTag({ id }: { id: string }) {
 }
 
 /** Selectable filter chip, optionally with a count ("All 57", "Critical 2"). */
-export function Chip({ label, selected, count, onPress, testID }: { label: string; selected?: boolean; count?: number; onPress?: () => void; testID?: string }) {
+export function Chip({
+  label,
+  selected,
+  count,
+  onPress,
+  testID,
+}: {
+  label: string;
+  selected?: boolean;
+  count?: number;
+  onPress?: () => void;
+  testID?: string;
+}) {
   return (
     <Pressable
       testID={testID}
@@ -128,7 +144,15 @@ export function CountBadge({ value, tone = "red" }: { value: number; tone?: "red
 const styles = StyleSheet.create({
   pill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, alignSelf: "flex-start" },
   pillText: { fontFamily: fonts.semibold, fontSize: 11, lineHeight: 14 },
-  od: { borderWidth: 1, borderColor: "#F59E0B", backgroundColor: "#FFFBEB", borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1, alignSelf: "flex-start" },
+  od: {
+    borderWidth: 1,
+    borderColor: "#F59E0B",
+    backgroundColor: "#FFFBEB",
+    borderRadius: 4,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    alignSelf: "flex-start",
+  },
   odText: { fontFamily: fonts.bold, fontSize: 10, color: "#B45309" },
   chip: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1 },
   chipOn: { backgroundColor: colors.primary900, borderColor: colors.primary900 },

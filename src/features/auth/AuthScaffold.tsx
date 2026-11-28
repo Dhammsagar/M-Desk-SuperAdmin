@@ -24,7 +24,9 @@ export function Wordmark({ light }: { light?: boolean }) {
       <Emblem size={34} light={light} />
       <View>
         <Text style={{ fontFamily: fonts.extrabold, fontSize: 18, color: light ? "#FFFFFF" : colors.primary900, letterSpacing: 0.5 }}>M-DESK</Text>
-        <Text style={{ fontFamily: fonts.bold, fontSize: 7, letterSpacing: 1.5, color: light ? "rgba(255,255,255,0.8)" : colors.primary700 }}>CUSTOM PLATFORM</Text>
+        <Text style={{ fontFamily: fonts.bold, fontSize: 7, letterSpacing: 1.5, color: light ? "rgba(255,255,255,0.8)" : colors.primary700 }}>
+          CUSTOM PLATFORM
+        </Text>
       </View>
     </View>
   );
@@ -61,7 +63,10 @@ export function AuthScaffold({
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.cream }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + (hero ? 0 : 12), paddingBottom: insets.bottom + 16 }} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + (hero ? 0 : 12), paddingBottom: insets.bottom + 16 }}
+        keyboardShouldPersistTaps="handled"
+      >
         {hero ? <Hero /> : null}
         <View style={styles.body}>
           {onBack ? (
@@ -111,7 +116,11 @@ export function AuditFooter({ breakGlass = true }: { breakGlass?: boolean }) {
       </View>
       {breakGlass ? (
         <Text variant="caption">
-          Locked out? <Text variant="captionStrong" color={colors.primary700}>Use the break-glass process</Text> (OD-03)
+          Locked out?{" "}
+          <Text variant="captionStrong" color={colors.primary700}>
+            Use the break-glass process
+          </Text>{" "}
+          (OD-03)
         </Text>
       ) : null}
     </View>

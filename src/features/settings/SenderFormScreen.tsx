@@ -4,7 +4,23 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Lock, PlugZap, Save } from "lucide-react-native";
 import { errorMessage, qk, settingsApi, type SenderInput } from "@/api";
-import { AppBar, Banner, Body, Button, DecisionTag, ErrorState, OptionSheet, PasswordField, PinnedBottomAction, Screen, SelectField, SkeletonList, Text, TextField, toast } from "@/components";
+import {
+  AppBar,
+  Banner,
+  Body,
+  Button,
+  DecisionTag,
+  ErrorState,
+  OptionSheet,
+  PasswordField,
+  PinnedBottomAction,
+  Screen,
+  SelectField,
+  SkeletonList,
+  Text,
+  TextField,
+  toast,
+} from "@/components";
 import type { EmailOverview, SmtpTest } from "@/types/api";
 import { spacing } from "@/theme";
 import { PROVIDERS, SECURITY_LABEL, senderFormErrors, type SenderForm } from "./common";
@@ -12,9 +28,36 @@ import { TestResultSheet } from "./SettingsScreens";
 
 function initial(o: EmailOverview | undefined, id: string | undefined): SenderForm {
   const s = o?.senders.find((x) => x.id === id);
-  if (s) return { name: s.name, kind: s.kind, departmentId: s.department?.id ?? null, provider: s.provider, host: s.host, port: String(s.port), security: s.security, username: s.username, password: "", fromEmail: s.fromEmail, fromName: s.fromName, replyTo: s.replyTo ?? "" };
+  if (s)
+    return {
+      name: s.name,
+      kind: s.kind,
+      departmentId: s.department?.id ?? null,
+      provider: s.provider,
+      host: s.host,
+      port: String(s.port),
+      security: s.security,
+      username: s.username,
+      password: "",
+      fromEmail: s.fromEmail,
+      fromName: s.fromName,
+      replyTo: s.replyTo ?? "",
+    };
   const hasSystem = o?.senders.some((x) => x.kind === "SYSTEM");
-  return { name: "", kind: hasSystem ? "DEPARTMENT" : "SYSTEM", departmentId: null, provider: "Microsoft 365 / Outlook", host: "smtp.office365.com", port: "587", security: "STARTTLS", username: "", password: "", fromEmail: "", fromName: "M-DESK", replyTo: "" };
+  return {
+    name: "",
+    kind: hasSystem ? "DEPARTMENT" : "SYSTEM",
+    departmentId: null,
+    provider: "Microsoft 365 / Outlook",
+    host: "smtp.office365.com",
+    port: "587",
+    security: "STARTTLS",
+    username: "",
+    password: "",
+    fromEmail: "",
+    fromName: "M-DESK",
+    replyTo: "",
+  };
 }
 
 /**
@@ -80,7 +123,8 @@ function Form({ overview, id }: { overview: EmailOverview; id?: string }) {
     },
   });
   const testConn = useMutation({
-    mutationFn: () => settingsApi.testConnection(!f.password && saved && !serverChanged ? { id: saved.id } : { config: body(), ...(saved ? { id: saved.id } : {}) }),
+    mutationFn: () =>
+      settingsApi.testConnection(!f.password && saved && !serverChanged ? { id: saved.id } : { config: body(), ...(saved ? { id: saved.id } : {}) }),
     onSuccess: setTest,
     onError: (e) => toast.error(errorMessage(e)),
   });
@@ -91,7 +135,11 @@ function Form({ overview, id }: { overview: EmailOverview; id?: string }) {
     <Screen>
       <AppBar title={saved ? `Edit ${saved.name}` : "Add sender"} close={() => router.back()} />
       <Body bottomSpace={24}>
-        {save.isError ? <Banner tone="red" testID="sender-error">{errorMessage(save.error)}</Banner> : null}
+        {save.isError ? (
+          <Banner tone="red" testID="sender-error">
+            {errorMessage(save.error)}
+          </Banner>
+        ) : null}
         <TextField label="Configuration name" required value={f.name} onChangeText={(t) => set({ name: t })} error={e("name")} testID="sender-name" />
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           <View style={{ flex: 1 }}>
@@ -107,14 +155,36 @@ function Form({ overview, id }: { overview: EmailOverview; id?: string }) {
         <SelectField label="SMTP provider" required value={f.provider} onPress={() => setPicker("provider")} error={e("provider")} />
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           <View style={{ flex: 2 }}>
-            <TextField label="SMTP host" required value={f.host} onChangeText={(t) => set({ host: t })} autoCapitalize="none" autoCorrect={false} error={e("host")} />
+            <TextField
+              label="SMTP host"
+              required
+              value={f.host}
+              onChangeText={(t) => set({ host: t })}
+              autoCapitalize="none"
+              autoCorrect={false}
+              error={e("host")}
+            />
           </View>
           <View style={{ flex: 1 }}>
-            <TextField label="Port" value={f.port} onChangeText={(t) => set({ port: t.replace(/\D/g, "").slice(0, 5) })} keyboardType="number-pad" error={e("port")} />
+            <TextField
+              label="Port"
+              value={f.port}
+              onChangeText={(t) => set({ port: t.replace(/\D/g, "").slice(0, 5) })}
+              keyboardType="number-pad"
+              error={e("port")}
+            />
           </View>
         </View>
         <SelectField label="Security" value={SECURITY_LABEL[f.security]} onPress={() => setPicker("security")} />
-        <TextField label="SMTP username" required value={f.username} onChangeText={(t) => set({ username: t })} autoCapitalize="none" autoCorrect={false} error={e("username")} />
+        <TextField
+          label="SMTP username"
+          required
+          value={f.username}
+          onChangeText={(t) => set({ username: t })}
+          autoCapitalize="none"
+          autoCorrect={false}
+          error={e("username")}
+        />
         <PasswordField
           label="SMTP password"
           icon={Lock}
@@ -125,35 +195,100 @@ function Form({ overview, id }: { overview: EmailOverview; id?: string }) {
           error={serverChanged || !saved ? e("password") : null}
           testID="sender-password"
         />
-        <TextField label="Sender email" required value={f.fromEmail} onChangeText={(t) => set({ fromEmail: t })} autoCapitalize="none" keyboardType="email-address" error={e("fromEmail")} />
+        <TextField
+          label="Sender email"
+          required
+          value={f.fromEmail}
+          onChangeText={(t) => set({ fromEmail: t })}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          error={e("fromEmail")}
+        />
         <TextField label="Sender display name" required value={f.fromName} onChangeText={(t) => set({ fromName: t })} error={e("fromName")} />
-        <TextField label="Reply-to (optional)" value={f.replyTo} onChangeText={(t) => set({ replyTo: t })} autoCapitalize="none" keyboardType="email-address" error={e("replyTo")} />
+        <TextField
+          label="Reply-to (optional)"
+          value={f.replyTo}
+          onChangeText={(t) => set({ replyTo: t })}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          error={e("replyTo")}
+        />
         <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
           <Text variant="caption">Typing SMTP passwords on the phone: allowed, masked.</Text>
           <DecisionTag id="OD-10" />
         </View>
       </Body>
       <PinnedBottomAction>
-        <Button label="Test" icon={PlugZap} variant="secondary" onPress={() => (setTouched(true), ok && testConn.mutate())} loading={testConn.isPending} style={{ flex: 1 }} testID="sender-test" />
-        <Button label="Save" icon={Save} onPress={() => (setTouched(true), ok && save.mutate())} loading={save.isPending} style={{ flex: 1.4 }} testID="sender-save" />
+        <Button
+          label="Test"
+          icon={PlugZap}
+          variant="secondary"
+          onPress={() => (setTouched(true), ok && testConn.mutate())}
+          loading={testConn.isPending}
+          style={{ flex: 1 }}
+          testID="sender-test"
+        />
+        <Button
+          label="Save"
+          icon={Save}
+          onPress={() => (setTouched(true), ok && save.mutate())}
+          loading={save.isPending}
+          style={{ flex: 1.4 }}
+          testID="sender-save"
+        />
       </PinnedBottomAction>
 
-      <OptionSheet visible={picker === "kind"} onClose={() => setPicker(null)} title="Used for" value={f.kind} options={[{ value: "SYSTEM", label: "System", description: "Sign-in, password reset and invitation emails" }, { value: "DEPARTMENT", label: "Department", description: "One department's own emails" }]} onSelect={(v) => (set({ kind: v }), setPicker(null))} />
-      <OptionSheet visible={picker === "dept"} onClose={() => setPicker(null)} title="Department" searchable value={f.departmentId} options={overview.departments.map((d) => ({ value: d.id, label: d.name }))} onSelect={(v) => (set({ departmentId: v }), setPicker(null))} />
+      <OptionSheet
+        visible={picker === "kind"}
+        onClose={() => setPicker(null)}
+        title="Used for"
+        value={f.kind}
+        options={[
+          { value: "SYSTEM", label: "System", description: "Sign-in, password reset and invitation emails" },
+          { value: "DEPARTMENT", label: "Department", description: "One department's own emails" },
+        ]}
+        onSelect={(v) => (set({ kind: v }), setPicker(null))}
+      />
+      <OptionSheet
+        visible={picker === "dept"}
+        onClose={() => setPicker(null)}
+        title="Department"
+        searchable
+        value={f.departmentId}
+        options={overview.departments.map((d) => ({ value: d.id, label: d.name }))}
+        onSelect={(v) => (set({ departmentId: v }), setPicker(null))}
+      />
       <OptionSheet
         visible={picker === "provider"}
         onClose={() => setPicker(null)}
         title="SMTP provider"
         value={f.provider}
-        options={PROVIDERS.map((p) => ({ value: p.name, label: p.name, description: p.host ? `${p.host}:${p.port} · ${SECURITY_LABEL[p.security]}` : "Enter host, port and security" }))}
+        options={PROVIDERS.map((p) => ({
+          value: p.name,
+          label: p.name,
+          description: p.host ? `${p.host}:${p.port} · ${SECURITY_LABEL[p.security]}` : "Enter host, port and security",
+        }))}
         onSelect={(v) => {
           const p = PROVIDERS.find((x) => x.name === v)!;
           set(p.host ? { provider: p.name, host: p.host, port: String(p.port), security: p.security } : { provider: p.name });
           setPicker(null);
         }}
       />
-      <OptionSheet visible={picker === "security"} onClose={() => setPicker(null)} title="Security" value={f.security} options={[{ value: "STARTTLS", label: "STARTTLS", description: "Usually port 587" }, { value: "SSL_TLS", label: "SSL/TLS", description: "Usually port 465" }]} onSelect={(v) => (set({ security: v }), setPicker(null))} />
-      <TestResultSheet result={test ? { sender: { id: "", name: f.name || "New sender", host: f.host, port: Number(f.port) }, result: test } : null} onClose={() => setTest(null)} />
+      <OptionSheet
+        visible={picker === "security"}
+        onClose={() => setPicker(null)}
+        title="Security"
+        value={f.security}
+        options={[
+          { value: "STARTTLS", label: "STARTTLS", description: "Usually port 587" },
+          { value: "SSL_TLS", label: "SSL/TLS", description: "Usually port 465" },
+        ]}
+        onSelect={(v) => (set({ security: v }), setPicker(null))}
+      />
+      <TestResultSheet
+        result={test ? { sender: { id: "", name: f.name || "New sender", host: f.host, port: Number(f.port) }, result: test } : null}
+        onClose={() => setTest(null)}
+      />
     </Screen>
   );
 }

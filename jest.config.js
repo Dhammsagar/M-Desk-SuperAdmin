@@ -2,7 +2,24 @@
 // - unit: plain Node (API client, interceptors, formatters, rules). MSW intercepts axios' Node HTTP.
 // - ui:   jest-expo (React Native renderer) for components and screens, API mocked with MSW.
 const alias = { "^@/(.*)$": "<rootDir>/src/$1" };
-const esm = ["msw", "@msw", "cookie", "set-cookie-parser","@mswjs", "until-async", "outvariant", "strict-event-emitter", "headers-polyfill", "@bundled-es-modules", "rettime", "@open-draft", "is-node-process", "graphql", "tough-cookie", "type-fest"];
+const esm = [
+  "msw",
+  "@msw",
+  "cookie",
+  "set-cookie-parser",
+  "@mswjs",
+  "until-async",
+  "outvariant",
+  "strict-event-emitter",
+  "headers-polyfill",
+  "@bundled-es-modules",
+  "rettime",
+  "@open-draft",
+  "is-node-process",
+  "graphql",
+  "tough-cookie",
+  "type-fest",
+];
 
 module.exports = {
   projects: [

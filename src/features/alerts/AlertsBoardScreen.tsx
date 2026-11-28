@@ -3,7 +3,7 @@ import { FlatList, Pressable, RefreshControl, ScrollView, View } from "react-nat
 import { router, useLocalSearchParams } from "expo-router";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Download, ScanLine, ShieldCheck } from "lucide-react-native";
-import { ALERT_PAGE_SIZE, alertsApi, errorMessage, qk, type AlertFilters } from "@/api";
+import { alertsApi, errorMessage, qk, type AlertFilters } from "@/api";
 import { downloadAndShare } from "@/api/files";
 import {
   AlertCard,
@@ -35,7 +35,16 @@ import { categoryLabel, scanSummary, SECTION_LABEL } from "./common";
 type Params = { section?: string; severity?: string; category?: string; status?: string; module?: string; from?: string; to?: string; q?: string };
 type Period = "today" | "7d" | "30d" | "all";
 
-const CLEARED = { section: "all", severity: undefined, category: undefined, status: undefined, module: undefined, from: undefined, to: undefined, q: undefined } as unknown as Record<string, string>;
+const CLEARED = {
+  section: "all",
+  severity: undefined,
+  category: undefined,
+  status: undefined,
+  module: undefined,
+  from: undefined,
+  to: undefined,
+  q: undefined,
+} as unknown as Record<string, string>;
 
 const pick = <T extends string>(v: unknown, list: readonly T[]) => (list.includes(v as T) ? (v as T) : undefined);
 
@@ -113,13 +122,21 @@ export default function AlertsBoardScreen() {
 
   const header = (
     <View style={{ gap: spacing.md, paddingBottom: spacing.sm }}>
-      {scanLine ? <Banner tone="green" testID="scan-result">{scanLine}</Banner> : null}
+      {scanLine ? (
+        <Banner tone="green" testID="scan-result">
+          {scanLine}
+        </Banner>
+      ) : null}
       {critical > 0 ? (
         <Banner
           tone="red"
           title={`${critical} critical alert${critical === 1 ? "" : "s"} need${critical === 1 ? "s" : ""} attention`}
           right={
-            <Pressable onPress={() => setFilters({ section: "critical", severity: undefined })} style={{ backgroundColor: colors.dangerDark, borderRadius: radius.pill, paddingHorizontal: 12, minHeight: 32, justifyContent: "center" }} testID="show-critical">
+            <Pressable
+              onPress={() => setFilters({ section: "critical", severity: undefined })}
+              style={{ backgroundColor: colors.dangerDark, borderRadius: radius.pill, paddingHorizontal: 12, minHeight: 32, justifyContent: "center" }}
+              testID="show-critical"
+            >
               <Text style={{ color: "#FFFFFF", fontFamily: fonts.bold, fontSize: 12 }}>Show critical</Text>
             </Pressable>
           }
@@ -128,9 +145,22 @@ export default function AlertsBoardScreen() {
       {first ? (
         <View style={{ flexDirection: "row", gap: 6 }}>
           {SEVERITIES.map((s) => (
-            <SevTile key={s} label={SEV[s].label} value={first.openBySeverity[s] ?? 0} dot={SEV[s].edge} on={filters.severity === s} onPress={() => setFilters({ severity: filters.severity === s ? undefined : s })} />
+            <SevTile
+              key={s}
+              label={SEV[s].label}
+              value={first.openBySeverity[s] ?? 0}
+              dot={SEV[s].edge}
+              on={filters.severity === s}
+              onPress={() => setFilters({ severity: filters.severity === s ? undefined : s })}
+            />
           ))}
-          <SevTile label="Resolved" value={resolved} on={filters.section === "resolved"} green onPress={() => setFilters({ section: filters.section === "resolved" ? "all" : "resolved" })} />
+          <SevTile
+            label="Resolved"
+            value={resolved}
+            on={filters.section === "resolved"}
+            green
+            onPress={() => setFilters({ section: filters.section === "resolved" ? "all" : "resolved" })}
+          />
         </View>
       ) : null}
     </View>
@@ -163,7 +193,11 @@ export default function AlertsBoardScreen() {
         {search && search !== filters.q ? <Button label={`Search “${search}”`} variant="ghost" compact onPress={() => setFilters({ q: search })} /> : null}
       </View>
       <View style={{ paddingVertical: spacing.sm }}>
-        <TabChips<AlertSection> value={filters.section ?? "all"} onChange={(s) => setFilters({ section: s })} options={ALERT_SECTIONS.map((s) => ({ value: s, label: SECTION_LABEL[s], count: first?.sections[s] }))} />
+        <TabChips<AlertSection>
+          value={filters.section ?? "all"}
+          onChange={(s) => setFilters({ section: s })}
+          options={ALERT_SECTIONS.map((s) => ({ value: s, label: SECTION_LABEL[s], count: first?.sections[s] }))}
+        />
       </View>
       {list.isLoading ? (
         <View style={{ padding: spacing.lg }}>
@@ -177,7 +211,9 @@ export default function AlertsBoardScreen() {
           keyExtractor={(a) => a.id}
           ListHeaderComponent={header}
           contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: 32, gap: spacing.sm }}
-          refreshControl={<RefreshControl refreshing={list.isRefetching && !list.isFetchingNextPage} onRefresh={() => void list.refetch()} tintColor={colors.primary500} />}
+          refreshControl={
+            <RefreshControl refreshing={list.isRefetching && !list.isFetchingNextPage} onRefresh={() => void list.refetch()} tintColor={colors.primary500} />
+          }
           onEndReachedThreshold={0.4}
           onEndReached={() => list.hasNextPage && !list.isFetchingNextPage && void list.fetchNextPage()}
           ListFooterComponent={list.isFetchingNextPage ? <SkeletonList rows={1} /> : undefined}
@@ -186,7 +222,11 @@ export default function AlertsBoardScreen() {
               icon={ShieldCheck}
               title={filters.section === "all" && !filtersOn ? "No alerts" : `No ${sectionLabel.toLowerCase()} alerts`}
               message={`Nothing needs attention right now. Last checked ${formatISTTime(new Date(list.dataUpdatedAt))}.`}
-              action={filters.section !== "all" || filtersOn ? <Button label="See all alerts" variant="ghost" onPress={() => router.setParams(CLEARED)} testID="see-all" /> : null}
+              action={
+                filters.section !== "all" || filtersOn ? (
+                  <Button label="See all alerts" variant="ghost" onPress={() => router.setParams(CLEARED)} testID="see-all" />
+                ) : null
+              }
             />
           }
           renderItem={({ item }) => (
@@ -202,19 +242,49 @@ export default function AlertsBoardScreen() {
           )}
         />
       )}
-      <FilterSheet key={String(sheet)} visible={sheet} onClose={() => setSheet(false)} filters={filters} modules={first?.modules ?? []} onApply={(f) => (setFilters(f), setSheet(false))} />
+      <FilterSheet
+        key={String(sheet)}
+        visible={sheet}
+        onClose={() => setSheet(false)}
+        filters={filters}
+        modules={first?.modules ?? []}
+        onApply={(f) => (setFilters(f), setSheet(false))}
+      />
     </Screen>
   );
 }
 
-function SevTile({ label, value, dot, on, green, onPress }: { label: string; value: number; dot?: string; on?: boolean; green?: boolean; onPress: () => void }) {
+function SevTile({
+  label,
+  value,
+  dot,
+  on,
+  green,
+  onPress,
+}: {
+  label: string;
+  value: number;
+  dot?: string;
+  on?: boolean;
+  green?: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: !!on }}
       accessibilityLabel={`${label}: ${value}`}
       onPress={onPress}
-      style={{ flex: 1, minHeight: 56, borderRadius: radius.md, borderWidth: on ? 2 : 1, borderColor: on ? colors.primary500 : colors.border, backgroundColor: green ? colors.successBg : colors.surface, paddingHorizontal: 8, paddingVertical: 6 }}
+      style={{
+        flex: 1,
+        minHeight: 56,
+        borderRadius: radius.md,
+        borderWidth: on ? 2 : 1,
+        borderColor: on ? colors.primary500 : colors.border,
+        backgroundColor: green ? colors.successBg : colors.surface,
+        paddingHorizontal: 8,
+        paddingVertical: 6,
+      }}
       testID={`sev-${label}`}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
@@ -227,7 +297,19 @@ function SevTile({ label, value, dot, on, green, onPress }: { label: string; val
 }
 
 /** D-02: severity, type, status, module, period. "Show N alerts" counts with the server. */
-function FilterSheet({ visible, onClose, filters, modules, onApply }: { visible: boolean; onClose: () => void; filters: AlertFilters; modules: string[]; onApply: (f: Partial<AlertFilters>) => void }) {
+function FilterSheet({
+  visible,
+  onClose,
+  filters,
+  modules,
+  onApply,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  filters: AlertFilters;
+  modules: string[];
+  onApply: (f: Partial<AlertFilters>) => void;
+}) {
   const [f, setF] = useState<AlertFilters>(filters);
   const [period, setPeriod] = useState<Period>(filters.from ? "7d" : "all");
   const [picker, setPicker] = useState<null | "status" | "module">(null);
@@ -244,7 +326,12 @@ function FilterSheet({ visible, onClose, filters, modules, onApply }: { visible:
       footer={
         <>
           <Button label="Clear" variant="secondary" onPress={() => (setF({ section: filters.section }), setPeriod("all"))} style={{ flex: 1 }} />
-          <Button label={preview.data !== undefined ? `Show ${preview.data} alert${preview.data === 1 ? "" : "s"}` : "Show alerts"} onPress={() => onApply({ ...f, ...periodRange(period), from: periodRange(period).from, to: periodRange(period).to })} style={{ flex: 1.4 }} testID="apply-alert-filters" />
+          <Button
+            label={preview.data !== undefined ? `Show ${preview.data} alert${preview.data === 1 ? "" : "s"}` : "Show alerts"}
+            onPress={() => onApply({ ...f, ...periodRange(period), from: periodRange(period).from, to: periodRange(period).to })}
+            style={{ flex: 1.4 }}
+            testID="apply-alert-filters"
+          />
         </>
       }
     >
@@ -269,13 +356,27 @@ function FilterSheet({ visible, onClose, filters, modules, onApply }: { visible:
         </View>
       </View>
       <Text variant="overline">PERIOD</Text>
-      <SegmentedControl<Period> value={period} onChange={setPeriod} options={[{ value: "today", label: "Today" }, { value: "7d", label: "7 days" }, { value: "30d", label: "30 days" }, { value: "all", label: "All" }]} />
+      <SegmentedControl<Period>
+        value={period}
+        onChange={setPeriod}
+        options={[
+          { value: "today", label: "Today" },
+          { value: "7d", label: "7 days" },
+          { value: "30d", label: "30 days" },
+          { value: "all", label: "All" },
+        ]}
+      />
       <OptionSheet
         visible={picker === "status"}
         onClose={() => setPicker(null)}
         title="Status"
         value={f.status ?? "ANY"}
-        options={[{ value: "ANY", label: "Any status" }, { value: "OPEN", label: "Open" }, { value: "ACKNOWLEDGED", label: "Acknowledged" }, { value: "RESOLVED", label: "Resolved" }]}
+        options={[
+          { value: "ANY", label: "Any status" },
+          { value: "OPEN", label: "Open" },
+          { value: "ACKNOWLEDGED", label: "Acknowledged" },
+          { value: "RESOLVED", label: "Resolved" },
+        ]}
         onSelect={(v) => (setF({ ...f, status: v === "ANY" ? undefined : v }), setPicker(null))}
       />
       <OptionSheet

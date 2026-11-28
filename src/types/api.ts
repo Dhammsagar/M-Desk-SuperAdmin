@@ -17,7 +17,18 @@ const money = z
 const person = z.looseObject({ id, name: z.string() });
 const personEmail = person.extend({ email: z.string() });
 
-export const ROLES = ["SUPER_ADMIN", "ADMIN", "DEPT_AUDITOR", "MANAGER", "HR_ADMIN", "OFFICER", "FIELD_STAFF", "CASUAL_SEASONAL", "EXTERNAL_GUEST", "SYSTEM_DATA_COMPLIANCE"] as const;
+export const ROLES = [
+  "SUPER_ADMIN",
+  "ADMIN",
+  "DEPT_AUDITOR",
+  "MANAGER",
+  "HR_ADMIN",
+  "OFFICER",
+  "FIELD_STAFF",
+  "CASUAL_SEASONAL",
+  "EXTERNAL_GUEST",
+  "SYSTEM_DATA_COMPLIANCE",
+] as const;
 export type RoleName = (typeof ROLES)[number];
 export const ACTIONS = ["VIEW", "UPLOAD", "EDIT", "APPROVE", "EXPORT", "MANAGE_USERS", "AUDIT"] as const;
 export type Action = (typeof ACTIONS)[number];
@@ -125,7 +136,9 @@ export const commandCentreSchema = z.looseObject({
   departments: z.array(department3),
   visibleKpis: z.array(z.string()),
   overdue: z.array(z.looseObject({ deptId: z.string(), deptName: z.string(), deptSlug: z.string(), count: z.number(), oldestDueAt: nDate })).nullable(),
-  approvals: z.array(z.looseObject({ key: z.string(), name: z.string(), step: z.string(), role: nStr, dept: nStr, count: z.number(), oldestDays: z.number().nullable() })).nullable(),
+  approvals: z
+    .array(z.looseObject({ key: z.string(), name: z.string(), step: z.string(), role: nStr, dept: nStr, count: z.number(), oldestDays: z.number().nullable() }))
+    .nullable(),
   payments: z
     .looseObject({
       chains: z.number(),
@@ -296,7 +309,15 @@ export const documentListSchema = z.looseObject({
 });
 export type DocumentList = z.infer<typeof documentListSchema>;
 
-export const versionSchema = z.looseObject({ id, version: z.number(), mimeType: z.string(), sizeBytes: z.number(), changeNote: nStr, createdAt: date, createdBy: personEmail });
+export const versionSchema = z.looseObject({
+  id,
+  version: z.number(),
+  mimeType: z.string(),
+  sizeBytes: z.number(),
+  changeNote: nStr,
+  createdAt: date,
+  createdBy: personEmail,
+});
 export type DocVersion = z.infer<typeof versionSchema>;
 
 export const documentDetailSchema = z.looseObject({

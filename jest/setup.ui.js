@@ -1,4 +1,3 @@
-/* global jest */
 // React Native tests (jest-expo). Native modules the screens touch are replaced by fakes.
 process.env.EXPO_PUBLIC_API_BASE_URL = "http://api.test";
 

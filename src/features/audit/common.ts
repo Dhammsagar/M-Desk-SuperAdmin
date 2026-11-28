@@ -3,8 +3,22 @@ import type { AuditEvent } from "@/types/api";
 import { formatISTDay, formatISTTime, istDayKey } from "@/utils/format";
 import { humanize } from "@/utils/text";
 
-export const SECTION_LABEL: Record<string, string> = { all: "All", user: "Users", login: "Logins", permissions: "Access", security: "Security", system: "System" };
-export const SECTION_LONG: Record<string, string> = { all: "All", user: "User activity", login: "Login history", permissions: "Permission changes", security: "Security", system: "System events" };
+export const SECTION_LABEL: Record<string, string> = {
+  all: "All",
+  user: "Users",
+  login: "Logins",
+  permissions: "Access",
+  security: "Security",
+  system: "System",
+};
+export const SECTION_LONG: Record<string, string> = {
+  all: "All",
+  user: "User activity",
+  login: "Login history",
+  permissions: "Permission changes",
+  security: "Security",
+  system: "System events",
+};
 
 /** Events seen in this session, so H-03 opens the row the list already has (no single-event API). Memory only. */
 const seen = new Map<string, AuditEvent>();

@@ -85,10 +85,21 @@ export default function SetPasswordScreen() {
       title={resetMode ? "Set a new password" : "Choose your own password"}
       subtitle={resetMode ? "Choose a new password for your account." : "This account was set up with a temporary password. Choose a new one to continue."}
     >
-      {error ? <Banner tone="red" testID="set-password-error">{error}</Banner> : null}
+      {error ? (
+        <Banner tone="red" testID="set-password-error">
+          {error}
+        </Banner>
+      ) : null}
       {needsCurrent ? <PasswordField label="Temporary password" icon={Lock} value={current} onChangeText={setCurrent} testID="current-password" /> : null}
       <PasswordField label="Password" icon={Lock} value={pw} onChangeText={setPw} testID="new-password" />
-      <PasswordField label="Confirm new password" icon={Lock} value={confirm} onChangeText={setConfirm} error={confirm && confirm !== pw ? "Passwords do not match" : null} testID="confirm-password" />
+      <PasswordField
+        label="Confirm new password"
+        icon={Lock}
+        value={confirm}
+        onChangeText={setConfirm}
+        error={confirm && confirm !== pw ? "Passwords do not match" : null}
+        testID="confirm-password"
+      />
       <PasswordRules rules={rules} />
       <Button label="Save and continue" icon={Check} onPress={save} disabled={!ready} loading={busy} testID="save-password" />
       {!resetMode ? (

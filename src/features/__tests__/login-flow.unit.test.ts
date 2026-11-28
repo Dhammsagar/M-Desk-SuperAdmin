@@ -21,9 +21,26 @@ const TOKEN = "c".repeat(64);
 const TOKEN2 = "d".repeat(64);
 const problem = (status: number, code: string, detail: string) => HttpResponse.json({ status, code, detail, error: { code, message: detail } }, { status });
 const signIn = (p: Partial<{ role: string; mustChangePassword: boolean; sessionToken: string }> = {}) =>
-  HttpResponse.json({ data: { id: "u1", name: "Sanjay Mohapatra", email: "sa@manikstu.local", role: p.role ?? "SUPER_ADMIN", mustChangePassword: p.mustChangePassword ?? false, sessionToken: p.sessionToken ?? TOKEN, expiresAt: "2026-12-05T00:00:00Z" } });
+  HttpResponse.json({
+    data: {
+      id: "u1",
+      name: "Sanjay Mohapatra",
+      email: "sa@manikstu.local",
+      role: p.role ?? "SUPER_ADMIN",
+      mustChangePassword: p.mustChangePassword ?? false,
+      sessionToken: p.sessionToken ?? TOKEN,
+      expiresAt: "2026-12-05T00:00:00Z",
+    },
+  });
 const shell = (role = "SUPER_ADMIN") =>
-  HttpResponse.json({ data: { user: { id: "u1", name: "Sanjay Mohapatra", email: "sa@manikstu.local", role }, unread: 5, departments: [{ id: "d1", name: "Finance & Accounts", slug: "finance-accounts" }], access: { companyDashboard: true, workspaces: ["hr"], nav: ["dashboard"], landing: { kind: "company" } } } });
+  HttpResponse.json({
+    data: {
+      user: { id: "u1", name: "Sanjay Mohapatra", email: "sa@manikstu.local", role },
+      unread: 5,
+      departments: [{ id: "d1", name: "Finance & Accounts", slug: "finance-accounts" }],
+      access: { companyDashboard: true, workspaces: ["hr"], nav: ["dashboard"], landing: { kind: "company" } },
+    },
+  });
 
 const server = setupServer();
 const calls: { path: string; auth: string | null; body?: unknown }[] = [];
@@ -103,7 +120,9 @@ describe("sign in (A-02 → shell gate → Home)", () => {
       }),
       mswHttp.post(`${BASE}/auth/change-password`, async ({ request }) => {
         const body = (await request.json()) as { currentPassword: string; newPassword: string };
-        return body.currentPassword === "ChangeMe!123" ? HttpResponse.json({ data: { changed: true } }) : problem(403, "INVALID_CURRENT_PASSWORD", "Your current password is incorrect");
+        return body.currentPassword === "ChangeMe!123"
+          ? HttpResponse.json({ data: { changed: true } })
+          : problem(403, "INVALID_CURRENT_PASSWORD", "Your current password is incorrect");
       }),
       mswHttp.get(`${BASE}/shell`, () => shell()),
     );
@@ -116,7 +135,11 @@ describe("sign in (A-02 → shell gate → Home)", () => {
   });
 
   it("backend without the mobile change: clear message, nothing stored", async () => {
-    server.use(mswHttp.post(`${BASE}/auth/login`, () => HttpResponse.json({ data: { id: "u1", name: "S", email: "s@x.in", role: "SUPER_ADMIN", mustChangePassword: false } })));
+    server.use(
+      mswHttp.post(`${BASE}/auth/login`, () =>
+        HttpResponse.json({ data: { id: "u1", name: "S", email: "s@x.in", role: "SUPER_ADMIN", mustChangePassword: false } }),
+      ),
+    );
     await expect(signInWithPassword("s@x.in", "Mdesk2026", true)).rejects.toMatchObject({ code: "NO_MOBILE_TOKEN" });
     expect(tokenStore.get()).toBeNull();
   });

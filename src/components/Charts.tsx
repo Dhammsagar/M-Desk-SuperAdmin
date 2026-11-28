@@ -18,14 +18,25 @@ export function LineChart({ series, labels, height = 140, testID }: { series: Se
   const n = Math.max(1, ...series.map((s) => s.values.length));
   const x = (i: number) => pad.left + (n === 1 ? 0 : (i / (n - 1)) * (width - pad.left - pad.right));
   const y = (v: number) => pad.top + (1 - v / max) * (height - pad.top - pad.bottom);
-  const tickIdx = labels.length <= 5 ? labels.map((_, i) => i) : [0, Math.round((labels.length - 1) / 4), Math.round((labels.length - 1) / 2), Math.round(((labels.length - 1) * 3) / 4), labels.length - 1];
+  const tickIdx =
+    labels.length <= 5
+      ? labels.map((_, i) => i)
+      : [0, Math.round((labels.length - 1) / 4), Math.round((labels.length - 1) / 2), Math.round(((labels.length - 1) * 3) / 4), labels.length - 1];
 
   return (
     <View onLayout={onLayout} testID={testID} accessibilityLabel={`Chart: ${series.map((s) => `${s.name} ${s.values.at(-1) ?? 0}`).join(", ")}`}>
       {width > 0 ? (
         <Svg width={width} height={height}>
           {[0.25, 0.5, 0.75].map((f) => (
-            <Line key={f} x1={pad.left} x2={width - pad.right} y1={pad.top + f * (height - pad.top - pad.bottom)} y2={pad.top + f * (height - pad.top - pad.bottom)} stroke={colors.border} strokeWidth={1} />
+            <Line
+              key={f}
+              x1={pad.left}
+              x2={width - pad.right}
+              y1={pad.top + f * (height - pad.top - pad.bottom)}
+              y2={pad.top + f * (height - pad.top - pad.bottom)}
+              stroke={colors.border}
+              strokeWidth={1}
+            />
           ))}
           {series.map((s) => {
             if (s.values.length === 0) return null;
@@ -55,20 +66,50 @@ export function LineChart({ series, labels, height = 140, testID }: { series: Se
 
 export type Slice = { name: string; value: number; color: string };
 
-export function Donut({ slices, size = 120, thickness = 18, centerValue, centerLabel, testID }: { slices: Slice[]; size?: number; thickness?: number; centerValue: string; centerLabel: string; testID?: string }) {
+export function Donut({
+  slices,
+  size = 120,
+  thickness = 18,
+  centerValue,
+  centerLabel,
+  testID,
+}: {
+  slices: Slice[];
+  size?: number;
+  thickness?: number;
+  centerValue: string;
+  centerLabel: string;
+  testID?: string;
+}) {
   const total = slices.reduce((n, s) => n + s.value, 0);
   const r = (size - thickness) / 2;
   const c = 2 * Math.PI * r;
   let offset = 0;
   return (
-    <View testID={testID} style={{ width: size, height: size }} accessibilityLabel={`${centerValue} ${centerLabel}: ${slices.map((s) => `${s.name} ${s.value}`).join(", ")}`}>
+    <View
+      testID={testID}
+      style={{ width: size, height: size }}
+      accessibilityLabel={`${centerValue} ${centerLabel}: ${slices.map((s) => `${s.name} ${s.value}`).join(", ")}`}
+    >
       <Svg width={size} height={size}>
         <G rotation={-90} origin={`${size / 2}, ${size / 2}`}>
           <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.greyBg} strokeWidth={thickness} fill="none" />
           {total > 0
             ? slices.map((s) => {
                 const len = (s.value / total) * c;
-                const el = <Circle key={s.name} cx={size / 2} cy={size / 2} r={r} stroke={s.color} strokeWidth={thickness} fill="none" strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-offset} />;
+                const el = (
+                  <Circle
+                    key={s.name}
+                    cx={size / 2}
+                    cy={size / 2}
+                    r={r}
+                    stroke={s.color}
+                    strokeWidth={thickness}
+                    fill="none"
+                    strokeDasharray={`${len} ${c - len}`}
+                    strokeDashoffset={-offset}
+                  />
+                );
                 offset += len;
                 return el;
               })

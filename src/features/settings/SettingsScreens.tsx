@@ -2,7 +2,26 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, CheckCircle2, CircleCheck, CircleX, Clock, Lock, Mail, MoreHorizontal, Pencil, Plus, PlugZap, RefreshCw, Route, Send, SendHorizontal, SlidersHorizontal, Trash2, XCircle } from "lucide-react-native";
+import {
+  Ban,
+  CheckCircle2,
+  CircleCheck,
+  CircleX,
+  Clock,
+  Lock,
+  Mail,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  PlugZap,
+  RefreshCw,
+  Route,
+  Send,
+  SendHorizontal,
+  SlidersHorizontal,
+  Trash2,
+  XCircle,
+} from "lucide-react-native";
 import { errorMessage, qk, settingsApi } from "@/api";
 import {
   AppBar,
@@ -64,7 +83,14 @@ export function SettingsScreen() {
       <Body>
         <Text variant="caption">Platform configuration for the whole organisation.</Text>
         <Card padded={false}>
-          <ListRow title="Email & Communication" subtitle="Sender accounts, SMTP, routing, delivery" left={<IconTile icon={Mail} />} onPress={() => router.push("/settings/email")} last testID="settings-email" />
+          <ListRow
+            title="Email & Communication"
+            subtitle="Sender accounts, SMTP, routing, delivery"
+            left={<IconTile icon={Mail} />}
+            onPress={() => router.push("/settings/email")}
+            last
+            testID="settings-email"
+          />
         </Card>
         <Banner tone="grey">More sections are added here as they are built on the web. Settings for this phone are in My account.</Banner>
       </Body>
@@ -86,23 +112,77 @@ export function EmailOverviewScreen() {
     );
   return (
     <Screen>
-      <AppBar title="Email & Communication" subtitle="System Settings" back right={<IconButton icon={RefreshCw} label="Refresh" onPress={() => void q.refetch()} />} />
+      <AppBar
+        title="Email & Communication"
+        subtitle="System Settings"
+        back
+        right={<IconButton icon={RefreshCw} label="Refresh" onPress={() => void q.refetch()} />}
+      />
       <Body refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
-        {!o.keyConfigured ? <Banner tone="red" title="The encryption key for SMTP passwords is missing.">Saved sender passwords can’t be used until IT sets it on the server.</Banner> : null}
-        {!o.totals.systemConfigured ? <Banner tone="red" title="No active System sender.">Sign-in, reset and invite emails can only use the server’s own SMTP settings.</Banner> : null}
-        {o.hrDeliveryMode === "outbox" ? <Banner tone="info" title="Department email is in record-only mode.">Department emails are saved but not sent until a department sender is active.</Banner> : null}
+        {!o.keyConfigured ? (
+          <Banner tone="red" title="The encryption key for SMTP passwords is missing.">
+            Saved sender passwords can’t be used until IT sets it on the server.
+          </Banner>
+        ) : null}
+        {!o.totals.systemConfigured ? (
+          <Banner tone="red" title="No active System sender.">
+            Sign-in, reset and invite emails can only use the server’s own SMTP settings.
+          </Banner>
+        ) : null}
+        {o.hrDeliveryMode === "outbox" ? (
+          <Banner tone="info" title="Department email is in record-only mode.">
+            Department emails are saved but not sent until a department sender is active.
+          </Banner>
+        ) : null}
         <TileGrid>
           <StatTile value={o.totals.senders} label="Sender accounts" icon={SlidersHorizontal} tint="green" onPress={() => router.push("/settings/senders")} />
           <StatTile value={o.totals.active} label="Active" icon={CircleCheck} tint="green" />
           <StatTile value={o.totals.disabled} label="Disabled" icon={Ban} tint="grey" />
-          <StatTile value={formatCount(o.delivery7d.accepted + o.delivery7d.delivered)} label="Accepted (7 days)" caption="by the SMTP server" icon={SendHorizontal} tint="green" />
-          <StatTile value={o.delivery7d.queued} label="Queued / retrying" icon={Clock} tint="amber" onPress={() => router.push({ pathname: "/settings/activity", params: { tab: "queued" } })} />
-          <StatTile value={o.delivery7d.failed} label="Failed (7 days)" icon={XCircle} alarm={o.delivery7d.failed > 0} tint="grey" onPress={() => router.push("/settings/activity")} testID="failed-tile" />
+          <StatTile
+            value={formatCount(o.delivery7d.accepted + o.delivery7d.delivered)}
+            label="Accepted (7 days)"
+            caption="by the SMTP server"
+            icon={SendHorizontal}
+            tint="green"
+          />
+          <StatTile
+            value={o.delivery7d.queued}
+            label="Queued / retrying"
+            icon={Clock}
+            tint="amber"
+            onPress={() => router.push({ pathname: "/settings/activity", params: { tab: "queued" } })}
+          />
+          <StatTile
+            value={o.delivery7d.failed}
+            label="Failed (7 days)"
+            icon={XCircle}
+            alarm={o.delivery7d.failed > 0}
+            tint="grey"
+            onPress={() => router.push("/settings/activity")}
+            testID="failed-tile"
+          />
         </TileGrid>
         <Card padded={false}>
-          <ListRow title="Sender accounts" subtitle={`${o.totals.senders} configured`} left={<IconTile icon={SlidersHorizontal} />} onPress={() => router.push("/settings/senders")} />
-          <ListRow title="Email routing" subtitle="Which sender each email uses" left={<IconTile icon={Route} />} onPress={() => router.push("/settings/routing")} />
-          <ListRow title="Email activity" subtitle={`${o.recentFailed.length} failed recently`} left={<IconTile icon={Clock} />} right={o.recentFailed.length ? <CountBadge value={o.recentFailed.length} /> : undefined} onPress={() => router.push("/settings/activity")} last />
+          <ListRow
+            title="Sender accounts"
+            subtitle={`${o.totals.senders} configured`}
+            left={<IconTile icon={SlidersHorizontal} />}
+            onPress={() => router.push("/settings/senders")}
+          />
+          <ListRow
+            title="Email routing"
+            subtitle="Which sender each email uses"
+            left={<IconTile icon={Route} />}
+            onPress={() => router.push("/settings/routing")}
+          />
+          <ListRow
+            title="Email activity"
+            subtitle={`${o.recentFailed.length} failed recently`}
+            left={<IconTile icon={Clock} />}
+            right={o.recentFailed.length ? <CountBadge value={o.recentFailed.length} /> : undefined}
+            onPress={() => router.push("/settings/activity")}
+            last
+          />
         </Card>
         <Text variant="caption">No email content is shown on the phone, only status.</Text>
       </Body>
@@ -144,9 +224,16 @@ export function SendersScreen() {
 
   return (
     <Screen>
-      <AppBar title="Sender accounts" subtitle="System Settings" back right={<IconButton icon={RefreshCw} label="Refresh" onPress={() => void q.refetch()} />} />
+      <AppBar
+        title="Sender accounts"
+        subtitle="System Settings"
+        back
+        right={<IconButton icon={RefreshCw} label="Refresh" onPress={() => void q.refetch()} />}
+      />
       <Body refreshing={q.isRefetching} onRefresh={() => void q.refetch()} bottomSpace={96}>
-        {o.senders.length === 0 ? <EmptyState tone="grey" icon={Mail} title="No senders yet" message="Add the System sender first: sign-in, reset and invite emails use it." /> : null}
+        {o.senders.length === 0 ? (
+          <EmptyState tone="grey" icon={Mail} title="No senders yet" message="Add the System sender first: sign-in, reset and invite emails use it." />
+        ) : null}
         {o.senders.map((s) => {
           const t = testLine(s);
           return (
@@ -158,7 +245,11 @@ export function SendersScreen() {
                     <Text variant="bodyStrong">{s.name}</Text>
                     {!s.enabled ? <StatusPill status="DISABLED" /> : null}
                   </View>
-                  {s.kind === "SYSTEM" ? <Pill label="System" palette={pill.dark} icon="lock" /> : <Pill label={s.department?.name ?? "Department"} palette={pill.green} />}
+                  {s.kind === "SYSTEM" ? (
+                    <Pill label="System" palette={pill.dark} icon="lock" />
+                  ) : (
+                    <Pill label={s.department?.name ?? "Department"} palette={pill.green} />
+                  )}
                   <Text style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.muted }}>
                     {s.host}:{s.port} · {SECURITY_LABEL[s.security]}
                   </Text>
@@ -206,7 +297,13 @@ export function SendersScreen() {
 }
 
 /** J-05: the server's own message in plain words with a likely fix; a success stamps the time. */
-export function TestResultSheet({ result, onClose }: { result: { sender: Pick<Sender, "id" | "name" | "host" | "port">; result: SmtpTest | null } | null; onClose: () => void }) {
+export function TestResultSheet({
+  result,
+  onClose,
+}: {
+  result: { sender: Pick<Sender, "id" | "name" | "host" | "port">; result: SmtpTest | null } | null;
+  onClose: () => void;
+}) {
   const r = result?.result;
   return (
     <BottomSheet
@@ -218,7 +315,14 @@ export function TestResultSheet({ result, onClose }: { result: { sender: Pick<Se
       footer={
         <>
           <Button label="Close" variant="secondary" onPress={onClose} style={{ flex: 1 }} />
-          {!r?.ok && result?.sender.id ? <Button label="Edit sender" icon={Pencil} onPress={() => (onClose(), router.push({ pathname: "/settings/sender", params: { id: result.sender.id } }))} style={{ flex: 1 }} /> : null}
+          {!r?.ok && result?.sender.id ? (
+            <Button
+              label="Edit sender"
+              icon={Pencil}
+              onPress={() => (onClose(), router.push({ pathname: "/settings/sender", params: { id: result.sender.id } }))}
+              style={{ flex: 1 }}
+            />
+          ) : null}
         </>
       }
     >
@@ -281,7 +385,11 @@ function DeleteSenderSheet({ sender, overview, onClose, onDone }: { sender: Send
       onConfirm={() => m.mutate()}
       icon={Trash2}
       title="Delete sender?"
-      message={sender ? `${sender.name} (${sender.fromEmail}) is removed with its saved password. Emails routed to its department then follow the fallback policy.` : ""}
+      message={
+        sender
+          ? `${sender.name} (${sender.fromEmail}) is removed with its saved password. Emails routed to its department then follow the fallback policy.`
+          : ""
+      }
       confirmLabel="Delete"
       loading={m.isPending}
       error={m.isError ? errorMessage(m.error) : null}
@@ -328,7 +436,11 @@ export function RoutingScreen() {
               key={r.event}
               testID={`route-${r.event}`}
               title={r.label}
-              subtitle={r.locked ? (r.trigger ?? "Sign-in, reset, invites") : `${r.overridden ? "" : "Default "}(${r.department?.name ?? "no department"})${r.effective === "NONE" ? " · not sent" : r.effective === "ENVIRONMENT" ? " · server SMTP" : ""}`}
+              subtitle={
+                r.locked
+                  ? (r.trigger ?? "Sign-in, reset, invites")
+                  : `${r.overridden ? "" : "Default "}(${r.department?.name ?? "no department"})${r.effective === "NONE" ? " · not sent" : r.effective === "ENVIRONMENT" ? " · server SMTP" : ""}`
+              }
               left={<IconTile icon={r.locked ? Lock : Mail} size={36} />}
               right={
                 r.locked ? (
@@ -357,10 +469,23 @@ export function RoutingScreen() {
         subtitle="Which department's sender this email uses"
         searchable
         value={ev?.overridden ? ev.department?.id : "DEFAULT"}
-        options={[{ value: "DEFAULT", label: "Default", description: "The event's own department" }, ...o.departments.map((d) => ({ value: d.id, label: d.name }))]}
+        options={[
+          { value: "DEFAULT", label: "Default", description: "The event's own department" },
+          ...o.departments.map((d) => ({ value: d.id, label: d.name })),
+        ]}
         onSelect={(v) => route.mutate({ event: change!, departmentId: v === "DEFAULT" ? null : v })}
       />
-      <OptionSheet visible={policy} onClose={() => setPolicy(false)} title="Fallback policy" value={o.fallbackPolicy} options={[{ value: "FAIL", label: POLICY.FAIL }, { value: "ENVIRONMENT", label: POLICY.ENVIRONMENT }]} onSelect={(v) => fallback.mutate(v)} />
+      <OptionSheet
+        visible={policy}
+        onClose={() => setPolicy(false)}
+        title="Fallback policy"
+        value={o.fallbackPolicy}
+        options={[
+          { value: "FAIL", label: POLICY.FAIL },
+          { value: "ENVIRONMENT", label: POLICY.ENVIRONMENT },
+        ]}
+        onSelect={(v) => fallback.mutate(v)}
+      />
     </Screen>
   );
 }
@@ -391,7 +516,11 @@ export function ActivityScreen() {
           <Chip label="Queued" count={queued.length} selected={tab === "queued"} onPress={() => setTab("queued")} />
         </View>
         {rows.length === 0 ? (
-          <EmptyState icon={CheckCircle2} title={tab === "failed" ? "No failed emails" : "Nothing here"} message="Recent emails show here with their delivery state." />
+          <EmptyState
+            icon={CheckCircle2}
+            title={tab === "failed" ? "No failed emails" : "Nothing here"}
+            message="Recent emails show here with their delivery state."
+          />
         ) : (
           <Card padded={false}>
             {rows.map((e, i) => (
@@ -413,7 +542,9 @@ export function ActivityScreen() {
             ))}
           </Card>
         )}
-        <Text variant="caption">Latest 25 emails and 10 failures. Retries are automatic; there is no manual resend from the phone. Failed emails also raise Email delivery alerts.</Text>
+        <Text variant="caption">
+          Latest 25 emails and 10 failures. Retries are automatic; there is no manual resend from the phone. Failed emails also raise Email delivery alerts.
+        </Text>
       </Body>
     </Screen>
   );

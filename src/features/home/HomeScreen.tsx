@@ -69,7 +69,9 @@ export default function HomeScreen() {
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingBottom: 32 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#FFFFFF" colors={[colors.primary500]} progressViewOffset={insets.top} />}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#FFFFFF" colors={[colors.primary500]} progressViewOffset={insets.top} />
+        }
       >
         {/* B-01 greeting header */}
         <View style={[styles.hero, { paddingTop: insets.top + 8 }]}>
@@ -87,7 +89,14 @@ export default function HomeScreen() {
               </Text>
             </View>
             <IconButton icon={Search} label="Search" color="#FFFFFF" onPress={() => router.push("/search")} testID="home-search" />
-            <IconButton icon={Bell} label="Notifications" color="#FFFFFF" onPress={() => router.push("/notifications")} badge={unread || undefined} testID="home-bell" />
+            <IconButton
+              icon={Bell}
+              label="Notifications"
+              color="#FFFFFF"
+              onPress={() => router.push("/notifications")}
+              badge={unread || undefined}
+              testID="home-bell"
+            />
           </View>
         </View>
 
@@ -108,10 +117,41 @@ export default function HomeScreen() {
                 ))
               ) : (
                 <>
-                  <KpiTile label="Total Projects" value={FEATURED_PROJECTS.length} caption="Featured initiatives" icon={Layers} tint="green" testID="kpi-projects" />
-                  <KpiTile label="Active Departments" value={stats.departments} caption="All departments operational" icon={Building2} tint="amber" onPress={() => router.push("/departments")} testID="kpi-departments" />
-                  <KpiTile label="Pending Approvals" value={stats.pending} caption={`+${stats.pendingWeek} submitted this week`} icon={FileCheck2} tint="red" onPress={() => router.push("/workflows")} testID="kpi-approvals" />
-                  <KpiTile label="Documents Shared" value={formatCount(stats.documents)} caption={`+${stats.docsWeek} this week`} icon={FileText} tint="blue" onPress={() => router.push("/documents")} testID="kpi-documents" />
+                  <KpiTile
+                    label="Total Projects"
+                    value={FEATURED_PROJECTS.length}
+                    caption="Featured initiatives"
+                    icon={Layers}
+                    tint="green"
+                    testID="kpi-projects"
+                  />
+                  <KpiTile
+                    label="Active Departments"
+                    value={stats.departments}
+                    caption="All departments operational"
+                    icon={Building2}
+                    tint="amber"
+                    onPress={() => router.push("/departments")}
+                    testID="kpi-departments"
+                  />
+                  <KpiTile
+                    label="Pending Approvals"
+                    value={stats.pending}
+                    caption={`+${stats.pendingWeek} submitted this week`}
+                    icon={FileCheck2}
+                    tint="red"
+                    onPress={() => router.push("/workflows")}
+                    testID="kpi-approvals"
+                  />
+                  <KpiTile
+                    label="Documents Shared"
+                    value={formatCount(stats.documents)}
+                    caption={`+${stats.docsWeek} this week`}
+                    icon={FileText}
+                    tint="blue"
+                    onPress={() => router.push("/documents")}
+                    testID="kpi-documents"
+                  />
                 </>
               )}
             </TileGrid>
@@ -132,10 +172,28 @@ export default function HomeScreen() {
               Quick Actions
             </Text>
             <View style={styles.actions}>
-              <QuickAction icon={Upload} label="Upload Document" tint={colors.primary50} color={colors.primary700} onPress={() => router.push("/documents/upload")} />
-              <QuickAction icon={Search} label="Search Documents" tint="#DBEAFE" color="#1D4ED8" onPress={() => router.push({ pathname: "/documents", params: { focus: "1" } })} />
+              <QuickAction
+                icon={Upload}
+                label="Upload Document"
+                tint={colors.primary50}
+                color={colors.primary700}
+                onPress={() => router.push("/documents/upload")}
+              />
+              <QuickAction
+                icon={Search}
+                label="Search Documents"
+                tint="#DBEAFE"
+                color="#1D4ED8"
+                onPress={() => router.push({ pathname: "/documents", params: { focus: "1" } })}
+              />
               <QuickAction icon={FileCheck2} label="My Approvals" tint="#FEF3C7" color="#B45309" onPress={() => router.push("/workflows")} />
-              <QuickAction icon={CalendarClock} label="My Deadlines" tint="#FEE2E2" color="#DC2626" onPress={() => router.push({ pathname: "/reports", params: { tab: "tasks" } })} />
+              <QuickAction
+                icon={CalendarClock}
+                label="My Deadlines"
+                tint="#FEE2E2"
+                color="#DC2626"
+                onPress={() => router.push({ pathname: "/reports", params: { tab: "tasks" } })}
+              />
               <QuickAction icon={Building2} label="Browse Departments" tint="#EDE9FE" color="#6D28D9" onPress={() => router.push("/departments")} />
               <QuickAction icon={BarChart3} label="View Dashboards" tint="#DCFCE7" color="#15803D" onPress={() => router.push("/reports")} />
             </View>
@@ -193,12 +251,30 @@ export default function HomeScreen() {
           <AnalyticsCards compact />
 
           {/* B-04 featured projects + business platforms */}
-          <SectionHeader title="Featured Projects" right={<Text variant="captionStrong" color={colors.primary700}>{FEATURED_PROJECTS.length}</Text>} />
+          <SectionHeader
+            title="Featured Projects"
+            right={
+              <Text variant="captionStrong" color={colors.primary700}>
+                {FEATURED_PROJECTS.length}
+              </Text>
+            }
+          />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.md }}>
             {FEATURED_PROJECTS.map((p) => (
               <View key={p.name} style={styles.project}>
                 <View style={[styles.projectImg, { backgroundColor: p.colors[0] }]}>
-                  <View style={{ position: "absolute", right: 0, bottom: 0, width: "55%", height: "60%", backgroundColor: p.colors[1], opacity: 0.6, borderTopLeftRadius: 60 }} />
+                  <View
+                    style={{
+                      position: "absolute",
+                      right: 0,
+                      bottom: 0,
+                      width: "55%",
+                      height: "60%",
+                      backgroundColor: p.colors[1],
+                      opacity: 0.6,
+                      borderTopLeftRadius: 60,
+                    }}
+                  />
                 </View>
                 <View style={{ padding: spacing.md, gap: 2 }}>
                   <Text variant="bodyStrong">{p.name}</Text>
@@ -212,7 +288,15 @@ export default function HomeScreen() {
           <SectionHeader title="Business Platforms" />
           <Card padded={false}>
             {PLATFORMS.map((p, i) => (
-              <ListRow key={p.name} title={p.name} subtitle={p.summary} left={<IconTile icon={Box} size={36} />} right={<StatusPill status="COMING_SOON" />} chevron={false} last={i === PLATFORMS.length - 1} />
+              <ListRow
+                key={p.name}
+                title={p.name}
+                subtitle={p.summary}
+                left={<IconTile icon={Box} size={36} />}
+                right={<StatusPill status="COMING_SOON" />}
+                chevron={false}
+                last={i === PLATFORMS.length - 1}
+              />
             ))}
           </Card>
         </View>
@@ -235,7 +319,19 @@ function QuickAction({ icon: Icon, label, tint, color, onPress }: { icon: typeof
 }
 
 const styles = StyleSheet.create({
-  compactBar: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 10, flexDirection: "row", alignItems: "center", backgroundColor: colors.surface, paddingBottom: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  compactBar: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.surface,
+    paddingBottom: 6,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
   hero: { backgroundColor: colors.primary900, paddingHorizontal: spacing.lg, paddingBottom: 56 },
   heroSmall: { color: "rgba(255,255,255,0.75)", fontFamily: fonts.regular, fontSize: 12 },
   heroName: { color: "#FFFFFF", fontFamily: fonts.bold, fontSize: 18 },

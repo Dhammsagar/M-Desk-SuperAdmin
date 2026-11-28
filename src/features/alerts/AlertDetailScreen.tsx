@@ -31,7 +31,7 @@ import {
   toast,
 } from "@/components";
 import type { AlertDetail } from "@/types/api";
-import { colors, spacing } from "@/theme";
+import { colors } from "@/theme";
 import { formatISTDateTime, formatISTTime } from "@/utils/format";
 import { routeForWebLink } from "@/utils/links";
 import { roleLabel } from "@/utils/text";
@@ -65,7 +65,11 @@ export default function AlertDetailScreen() {
       setSheet(null);
     }
   };
-  const ack = useMutation({ mutationFn: () => alertsApi.acknowledge(id), onSuccess: () => done("Alert acknowledged"), onError: (e) => (failed(e), toast.error(errorMessage(e))) });
+  const ack = useMutation({
+    mutationFn: () => alertsApi.acknowledge(id),
+    onSuccess: () => done("Alert acknowledged"),
+    onError: (e) => (failed(e), toast.error(errorMessage(e))),
+  });
 
   if (q.isLoading)
     return (
@@ -87,7 +91,8 @@ export default function AlertDetailScreen() {
   const { alert, history, assignable } = q.data;
   const step = alert.status === "OPEN" ? 1 : alert.status === "ACKNOWLEDGED" ? 2 : 3;
   const people = [...assignable, ...(dir.data?.users ?? []).map((u) => ({ id: u.id, name: u.name }))];
-  const account = alert.source === "Sign-in" && alert.sourceId ? dir.data?.users.find((u) => u.email.toLowerCase() === alert.sourceId!.toLowerCase()) : undefined;
+  const account =
+    alert.source === "Sign-in" && alert.sourceId ? dir.data?.users.find((u) => u.email.toLowerCase() === alert.sourceId!.toLowerCase()) : undefined;
   const sourceRoute = routeForWebLink(alert.link);
 
   return (
@@ -101,7 +106,10 @@ export default function AlertDetailScreen() {
         </View>
         <Text variant="title">{alert.title}</Text>
         <Text variant="caption">
-          Alert #{alert.seq} · {alert.module} · {alert.status === "RESOLVED" && alert.resolvedAt ? `Resolved ${formatISTDateTime(alert.resolvedAt)}` : `first seen ${formatISTDateTime(alert.occurredAt)}`}
+          Alert #{alert.seq} · {alert.module} ·{" "}
+          {alert.status === "RESOLVED" && alert.resolvedAt
+            ? `Resolved ${formatISTDateTime(alert.resolvedAt)}`
+            : `first seen ${formatISTDateTime(alert.occurredAt)}`}
         </Text>
         {alert.status !== "RESOLVED" ? <Stepper steps={["Open", "Acknowledged", "Resolved"]} step={step} /> : null}
 
@@ -120,7 +128,11 @@ export default function AlertDetailScreen() {
           <KeyValue label="Type" value={categoryLabel(alert.category)} />
           <KeyValue label="Module" value={alert.module} />
           <KeyValue label="Department" value={alert.department?.name ?? "—"} />
-          {alert.sourceId ? <KeyValue label={alert.source === "Sign-in" ? "Account" : "Source"} value={alert.source === "Sign-in" ? alert.sourceId : `${alert.source}`} /> : <KeyValue label="Source" value={alert.source} />}
+          {alert.sourceId ? (
+            <KeyValue label={alert.source === "Sign-in" ? "Account" : "Source"} value={alert.source === "Sign-in" ? alert.sourceId : `${alert.source}`} />
+          ) : (
+            <KeyValue label="Source" value={alert.source} />
+          )}
           <KeyValue label="Occurrences" value={`×${alert.occurrences} · last ${formatISTTime(alert.lastSeenAt)}`} />
           <KeyValue label="Assignee" value={alert.assignee?.name ?? "Not assigned"} last />
         </Card>
@@ -129,7 +141,11 @@ export default function AlertDetailScreen() {
             <Text>{alert.description}</Text>
           </Card>
         ) : null}
-        {account ? <LinkText label="Open the account (E-05) →" onPress={() => router.push(`/users/${account.id}`)} /> : sourceRoute ? <LinkText label="Open the source record →" onPress={() => router.push(sourceRoute)} /> : null}
+        {account ? (
+          <LinkText label="Open the account (E-05) →" onPress={() => router.push(`/users/${account.id}`)} />
+        ) : sourceRoute ? (
+          <LinkText label="Open the source record →" onPress={() => router.push(sourceRoute)} />
+        ) : null}
 
         <SectionHeader title="History" />
         <Card>
@@ -143,15 +159,47 @@ export default function AlertDetailScreen() {
         ) : (
           <>
             <Button label="Assign" icon={UserPlus} variant="secondary" onPress={() => setSheet("assign")} style={{ flex: 1 }} compact testID="assign" />
-            {alert.status === "OPEN" ? <Button label="Acknowledge" variant="secondary" onPress={() => ack.mutate()} loading={ack.isPending} style={{ flex: 1.3 }} compact testID="acknowledge" /> : null}
+            {alert.status === "OPEN" ? (
+              <Button
+                label="Acknowledge"
+                variant="secondary"
+                onPress={() => ack.mutate()}
+                loading={ack.isPending}
+                style={{ flex: 1.3 }}
+                compact
+                testID="acknowledge"
+              />
+            ) : null}
             <Button label="Resolve" icon={CheckCircle2} onPress={() => setSheet("resolve")} style={{ flex: 1 }} compact testID="resolve" />
           </>
         )}
       </PinnedBottomAction>
 
-      <ResolveSheet key={`r-${sheet}`} visible={sheet === "resolve"} alert={q.data} onClose={() => setSheet(null)} onDone={() => done("Alert resolved")} onFailed={failed} />
-      <AssignSheet key={`a-${sheet}`} visible={sheet === "assign"} alert={q.data} roles={dir.data?.users} onClose={() => setSheet(null)} onDone={(name) => done(name ? `Assigned to ${name}` : "Assignee removed")} onFailed={failed} />
-      <ReopenSheet key={`o-${sheet}`} visible={sheet === "reopen"} alert={q.data} onClose={() => setSheet(null)} onDone={() => done("Alert reopened")} onFailed={failed} />
+      <ResolveSheet
+        key={`r-${sheet}`}
+        visible={sheet === "resolve"}
+        alert={q.data}
+        onClose={() => setSheet(null)}
+        onDone={() => done("Alert resolved")}
+        onFailed={failed}
+      />
+      <AssignSheet
+        key={`a-${sheet}`}
+        visible={sheet === "assign"}
+        alert={q.data}
+        roles={dir.data?.users}
+        onClose={() => setSheet(null)}
+        onDone={(name) => done(name ? `Assigned to ${name}` : "Assignee removed")}
+        onFailed={failed}
+      />
+      <ReopenSheet
+        key={`o-${sheet}`}
+        visible={sheet === "reopen"}
+        alert={q.data}
+        onClose={() => setSheet(null)}
+        onDone={() => done("Alert reopened")}
+        onFailed={failed}
+      />
     </Screen>
   );
 }
@@ -175,21 +223,50 @@ function ResolveSheet({ visible, alert, onClose, onDone, onFailed }: SheetProps 
         <View style={{ flex: 1, gap: 8 }}>
           <View style={{ flexDirection: "row", gap: 10 }}>
             <Button label="Cancel" variant="secondary" onPress={onClose} style={{ flex: 1 }} />
-            <Button label="Resolve" icon={CheckCircle2} onPress={() => (setTouched(true), !err && m.mutate())} disabled={!!err} loading={m.isPending} style={{ flex: 1 }} testID="confirm-resolve" />
+            <Button
+              label="Resolve"
+              icon={CheckCircle2}
+              onPress={() => (setTouched(true), !err && m.mutate())}
+              disabled={!!err}
+              loading={m.isPending}
+              style={{ flex: 1 }}
+              testID="confirm-resolve"
+            />
           </View>
           <AuditedNote />
         </View>
       }
     >
-      {m.isError ? <Banner tone="red" testID="sheet-error">{errorMessage(m.error)}</Banner> : null}
-      <TextField label="What was done?" required multiline value={note} onChangeText={setNote} onBlur={() => setTouched(true)} error={touched ? err : null} placeholder="e.g. Called the user; password reset sent and confirmed." testID="resolve-note" />
+      {m.isError ? (
+        <Banner tone="red" testID="sheet-error">
+          {errorMessage(m.error)}
+        </Banner>
+      ) : null}
+      <TextField
+        label="What was done?"
+        required
+        multiline
+        value={note}
+        onChangeText={setNote}
+        onBlur={() => setTouched(true)}
+        error={touched ? err : null}
+        placeholder="e.g. Called the user; password reset sent and confirmed."
+        testID="resolve-note"
+      />
       <Banner tone="grey">If the same problem happens again, the system reopens this alert by itself.</Banner>
     </BottomSheet>
   );
 }
 
 /** D-05 */
-function AssignSheet({ visible, alert, roles, onClose, onDone, onFailed }: SheetProps & { roles?: { id: string; role: string; memberships: { departmentName: string }[] }[]; onDone: (name: string | null) => void }) {
+function AssignSheet({
+  visible,
+  alert,
+  roles,
+  onClose,
+  onDone,
+  onFailed,
+}: SheetProps & { roles?: { id: string; role: string; memberships: { departmentName: string }[] }[]; onDone: (name: string | null) => void }) {
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<string | null>(alert.alert.assignee?.id ?? null);
   const people = useMemo(() => {
@@ -200,7 +277,11 @@ function AssignSheet({ visible, alert, roles, onClose, onDone, onFailed }: Sheet
       .sort((a, b) => Number(LEADS.includes(b.role)) - Number(LEADS.includes(a.role)) || a.name.localeCompare(b.name));
   }, [alert.assignable, roles, q]);
   const name = alert.assignable.find((p) => p.id === picked)?.name ?? null;
-  const m = useMutation({ mutationFn: (to: string | null) => alertsApi.assign(alert.alert.id, to), onSuccess: (_r, to) => onDone(to ? name : null), onError: onFailed });
+  const m = useMutation({
+    mutationFn: (to: string | null) => alertsApi.assign(alert.alert.id, to),
+    onSuccess: (_r, to) => onDone(to ? name : null),
+    onError: onFailed,
+  });
   return (
     <BottomSheet
       visible={visible}
@@ -210,7 +291,14 @@ function AssignSheet({ visible, alert, roles, onClose, onDone, onFailed }: Sheet
       testID="assign-sheet"
       footer={
         <View style={{ flex: 1, gap: 8 }}>
-          <Button label={name ? `Assign to ${name}` : "Choose a person"} icon={UserPlus} disabled={!picked || picked === alert.alert.assignee?.id} loading={m.isPending} onPress={() => m.mutate(picked)} testID="confirm-assign" />
+          <Button
+            label={name ? `Assign to ${name}` : "Choose a person"}
+            icon={UserPlus}
+            disabled={!picked || picked === alert.alert.assignee?.id}
+            loading={m.isPending}
+            onPress={() => m.mutate(picked)}
+            testID="confirm-assign"
+          />
           {alert.alert.assignee ? <Button label="Remove assignee" variant="ghost" onPress={() => m.mutate(null)} /> : null}
         </View>
       }
@@ -219,7 +307,9 @@ function AssignSheet({ visible, alert, roles, onClose, onDone, onFailed }: Sheet
       <SearchField value={q} onChangeText={setQ} placeholder="Search people" />
       <Text variant="overline">SUGGESTED</Text>
       <View>
-        {people.length === 0 ? <Text variant="caption">Nobody to assign. Company-wide alerts go to Admins or Super Admins; department alerts to that department’s members.</Text> : null}
+        {people.length === 0 ? (
+          <Text variant="caption">Nobody to assign. Company-wide alerts go to Admins or Super Admins; department alerts to that department’s members.</Text>
+        ) : null}
         {people.map((p, i) => (
           <ListRow
             key={p.id}
@@ -227,7 +317,21 @@ function AssignSheet({ visible, alert, roles, onClose, onDone, onFailed }: Sheet
             title={p.name}
             subtitle={[p.role ? roleLabel(p.role) : null, p.dept].filter(Boolean).join(" · ")}
             left={<Avatar name={p.name} size={36} />}
-            right={<View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: picked === p.id ? colors.primary500 : colors.borderStrong, alignItems: "center", justifyContent: "center" }}>{picked === p.id ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary500 }} /> : null}</View>}
+            right={
+              <View
+                style={{
+                  width: 22,
+                  height: 22,
+                  borderRadius: 11,
+                  borderWidth: 2,
+                  borderColor: picked === p.id ? colors.primary500 : colors.borderStrong,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {picked === p.id ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary500 }} /> : null}
+              </View>
+            }
             onPress={() => setPicked(p.id)}
             chevron={false}
             last={i === people.length - 1}

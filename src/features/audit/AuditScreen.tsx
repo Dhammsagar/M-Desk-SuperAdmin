@@ -39,7 +39,8 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 function filtersOf(p: Params, now: number): AuditFilters {
   const period = (["today", "7d", "30d", "all"] as const).includes(p.period as AuditPeriod) ? (p.period as AuditPeriod) : undefined;
-  const range = p.from || p.to ? { from: DAY.test(p.from ?? "") ? p.from : undefined, to: DAY.test(p.to ?? "") ? p.to : undefined } : periodRange(period ?? "7d", now);
+  const range =
+    p.from || p.to ? { from: DAY.test(p.from ?? "") ? p.from : undefined, to: DAY.test(p.to ?? "") ? p.to : undefined } : periodRange(period ?? "7d", now);
   return {
     section: AUDIT_SECTIONS.includes(p.section as AuditSection) ? p.section : "all",
     q: p.q || undefined,
@@ -80,7 +81,10 @@ export default function AuditScreen() {
   const events = useMemo(() => list.data?.pages.flatMap((p) => p.events) ?? [], [list.data]);
   useEffect(() => rememberEvents(events), [events]);
   const nowDate = new Date(list.dataUpdatedAt || now);
-  const periodLabel = filters.from || filters.to ? `${filters.from ? formatISTDate(`${filters.from}T12:00:00+05:30`) : "…"} – ${filters.to ? formatISTDate(`${filters.to}T12:00:00+05:30`) : "now"}` : "all time";
+  const periodLabel =
+    filters.from || filters.to
+      ? `${filters.from ? formatISTDate(`${filters.from}T12:00:00+05:30`) : "…"} – ${filters.to ? formatISTDate(`${filters.to}T12:00:00+05:30`) : "now"}`
+      : "all time";
   const total = first ? Object.values(first.outcomes).reduce((n, x) => n + x, 0) : 0;
 
   return (
@@ -114,13 +118,45 @@ export default function AuditScreen() {
           ListHeaderComponent={
             <View style={{ gap: spacing.md, marginBottom: spacing.sm }}>
               <TileGrid>
-                <StatTile value={formatCount(total)} label="Events" caption={periodLabel} icon={History} tint="blue" onPress={() => router.setParams({ outcome: "" })} />
-                <StatTile value={formatCount(first?.outcomes.SUCCESS ?? 0)} label="Successful" caption="Completed actions" icon={CircleCheck} tint="green" onPress={() => router.setParams({ outcome: "SUCCESS" })} />
-                <StatTile value={formatCount(first?.outcomes.DENIED ?? 0)} label="Denied" caption="Blocked access or sign-ins" icon={ShieldX} tint="red" onPress={() => router.setParams({ outcome: "DENIED" })} />
-                <StatTile value={formatCount(first?.outcomes.FAILED ?? 0)} label="Failed" caption="Errors such as emails" icon={CircleX} tint="amber" onPress={() => router.setParams({ outcome: "FAILED" })} />
+                <StatTile
+                  value={formatCount(total)}
+                  label="Events"
+                  caption={periodLabel}
+                  icon={History}
+                  tint="blue"
+                  onPress={() => router.setParams({ outcome: "" })}
+                />
+                <StatTile
+                  value={formatCount(first?.outcomes.SUCCESS ?? 0)}
+                  label="Successful"
+                  caption="Completed actions"
+                  icon={CircleCheck}
+                  tint="green"
+                  onPress={() => router.setParams({ outcome: "SUCCESS" })}
+                />
+                <StatTile
+                  value={formatCount(first?.outcomes.DENIED ?? 0)}
+                  label="Denied"
+                  caption="Blocked access or sign-ins"
+                  icon={ShieldX}
+                  tint="red"
+                  onPress={() => router.setParams({ outcome: "DENIED" })}
+                />
+                <StatTile
+                  value={formatCount(first?.outcomes.FAILED ?? 0)}
+                  label="Failed"
+                  caption="Errors such as emails"
+                  icon={CircleX}
+                  tint="amber"
+                  onPress={() => router.setParams({ outcome: "FAILED" })}
+                />
               </TileGrid>
               <View style={{ marginHorizontal: -spacing.lg }}>
-                <UnderlineTabs<AuditSection> value={filters.section ?? "all"} onChange={(s) => router.setParams({ section: s })} options={AUDIT_SECTIONS.map((s) => ({ value: s, label: SECTION_LABEL[s], count: first?.sections[s] }))} />
+                <UnderlineTabs<AuditSection>
+                  value={filters.section ?? "all"}
+                  onChange={(s) => router.setParams({ section: s })}
+                  options={AUDIT_SECTIONS.map((s) => ({ value: s, label: SECTION_LABEL[s], count: first?.sections[s] }))}
+                />
               </View>
               {filters.outcome || filters.actor || filters.action || filters.department ? (
                 <Pressable onPress={() => setSheet("filter")}>
@@ -130,16 +166,35 @@ export default function AuditScreen() {
             </View>
           }
           contentContainerStyle={{ padding: spacing.lg, paddingBottom: 32 }}
-          refreshControl={<RefreshControl refreshing={list.isRefetching && !list.isFetchingNextPage} onRefresh={() => void list.refetch()} tintColor={colors.primary500} />}
+          refreshControl={
+            <RefreshControl refreshing={list.isRefetching && !list.isFetchingNextPage} onRefresh={() => void list.refetch()} tintColor={colors.primary500} />
+          }
           onEndReachedThreshold={0.5}
           onEndReached={() => list.hasNextPage && !list.isFetchingNextPage && void list.fetchNextPage()}
-          ListFooterComponent={list.isFetchingNextPage ? <SkeletonList rows={1} /> : <Button label="Filters" variant="ghost" onPress={() => setSheet("filter")} testID="audit-filters" />}
+          ListFooterComponent={
+            list.isFetchingNextPage ? (
+              <SkeletonList rows={1} />
+            ) : (
+              <Button label="Filters" variant="ghost" onPress={() => setSheet("filter")} testID="audit-filters" />
+            )
+          }
           ListEmptyComponent={<EmptyState tone="grey" icon={History} title="No events" message="Nothing matches these filters for the period." />}
           renderItem={({ item: e, index }) => (
             <Pressable
               onPress={() => router.push(`/audit/${e.id}`)}
               testID={`audit-${e.id}`}
-              style={({ pressed }) => [{ backgroundColor: pressed ? colors.canvas : colors.surface, padding: spacing.md, borderWidth: 1, borderColor: colors.border, borderTopWidth: index === 0 ? 1 : 0, gap: 2 }, index === 0 && { borderTopLeftRadius: 14, borderTopRightRadius: 14 }, index === events.length - 1 && { borderBottomLeftRadius: 14, borderBottomRightRadius: 14 }]}
+              style={({ pressed }) => [
+                {
+                  backgroundColor: pressed ? colors.canvas : colors.surface,
+                  padding: spacing.md,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  borderTopWidth: index === 0 ? 1 : 0,
+                  gap: 2,
+                },
+                index === 0 && { borderTopLeftRadius: 14, borderTopRightRadius: 14 },
+                index === events.length - 1 && { borderBottomLeftRadius: 14, borderBottomRightRadius: 14 },
+              ]}
             >
               <View style={{ flexDirection: "row", gap: 8 }}>
                 <Text variant="bodyStrong" style={{ flex: 1 }} numberOfLines={1}>
@@ -158,13 +213,32 @@ export default function AuditScreen() {
         />
       )}
       <FilterSheet key={`f-${sheet}`} visible={sheet === "filter"} onClose={() => setSheet(null)} options={first?.options} params={params} now={now} />
-      <ExportSheet visible={sheet === "export"} onClose={() => setSheet(null)} filters={filters} count={first?.total ?? 0} section={filters.section ?? "all"} periodLabel={periodLabel} />
+      <ExportSheet
+        visible={sheet === "export"}
+        onClose={() => setSheet(null)}
+        filters={filters}
+        count={first?.total ?? 0}
+        section={filters.section ?? "all"}
+        periodLabel={periodLabel}
+      />
     </Screen>
   );
 }
 
 /* H-02 */
-function FilterSheet({ visible, onClose, options, params, now }: { visible: boolean; onClose: () => void; options?: AuditList["options"]; params: Params; now: number }) {
+function FilterSheet({
+  visible,
+  onClose,
+  options,
+  params,
+  now,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  options?: AuditList["options"];
+  params: Params;
+  now: number;
+}) {
   const initialPeriod: AuditPeriod | "custom" = params.from || params.to ? "custom" : ((params.period as AuditPeriod) ?? "7d");
   const [period, setPeriod] = useState<AuditPeriod | "custom">(initialPeriod);
   const [from, setFrom] = useState(params.from ?? periodRange("7d", now).from ?? "");
@@ -187,8 +261,19 @@ function FilterSheet({ visible, onClose, options, params, now }: { visible: bool
       testID="audit-filter-sheet"
       footer={
         <>
-          <Button label="Clear" variant="secondary" onPress={() => (setPeriod("7d"), setActor(""), setAction(""), setOutcome(""), setDepartment(""))} style={{ flex: 1 }} />
-          <Button label={preview.data !== undefined ? `Show ${formatCount(preview.data)} events` : "Show events"} disabled={!!badDates} onPress={() => (router.setParams(draft as Record<string, string>), onClose())} style={{ flex: 1.4 }} testID="apply-audit-filters" />
+          <Button
+            label="Clear"
+            variant="secondary"
+            onPress={() => (setPeriod("7d"), setActor(""), setAction(""), setOutcome(""), setDepartment(""))}
+            style={{ flex: 1 }}
+          />
+          <Button
+            label={preview.data !== undefined ? `Show ${formatCount(preview.data)} events` : "Show events"}
+            disabled={!!badDates}
+            onPress={() => (router.setParams(draft as Record<string, string>), onClose())}
+            style={{ flex: 1.4 }}
+            testID="apply-audit-filters"
+          />
         </>
       }
     >
@@ -205,13 +290,29 @@ function FilterSheet({ visible, onClose, options, params, now }: { visible: bool
       />
       <View style={{ flexDirection: "row", gap: spacing.sm }}>
         <View style={{ flex: 1 }}>
-          <TextField label="From" value={period === "custom" ? from : (periodRange(period, now).from ?? "")} onChangeText={(t) => (setPeriod("custom"), setFrom(t))} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" />
+          <TextField
+            label="From"
+            value={period === "custom" ? from : (periodRange(period, now).from ?? "")}
+            onChangeText={(t) => (setPeriod("custom"), setFrom(t))}
+            placeholder="YYYY-MM-DD"
+            keyboardType="numbers-and-punctuation"
+          />
         </View>
         <View style={{ flex: 1 }}>
-          <TextField label="To" value={period === "custom" ? to : (periodRange(period, now).to ?? "")} onChangeText={(t) => (setPeriod("custom"), setTo(t))} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" />
+          <TextField
+            label="To"
+            value={period === "custom" ? to : (periodRange(period, now).to ?? "")}
+            onChangeText={(t) => (setPeriod("custom"), setTo(t))}
+            placeholder="YYYY-MM-DD"
+            keyboardType="numbers-and-punctuation"
+          />
         </View>
       </View>
-      {badDates ? <Text variant="caption" color={colors.danger}>Use dates like 2026-11-21, with From before To.</Text> : null}
+      {badDates ? (
+        <Text variant="caption" color={colors.danger}>
+          Use dates like 2026-11-21, with From before To.
+        </Text>
+      ) : null}
       <View style={{ flexDirection: "row", gap: spacing.sm }}>
         <View style={{ flex: 1 }}>
           <SelectField label="User" value={options?.actors.find((a) => a.id === actor)?.name ?? "Anyone"} onPress={() => setPicker("actor")} />
@@ -225,19 +326,73 @@ function FilterSheet({ visible, onClose, options, params, now }: { visible: bool
           <SelectField label="Status" value={outcome ? humanize(outcome) : "Any"} onPress={() => setPicker("outcome")} />
         </View>
         <View style={{ flex: 1 }}>
-          <SelectField label="Department" value={options?.departments.find((d) => d.id === department)?.name ?? "All"} onPress={() => setPicker("department")} />
+          <SelectField
+            label="Department"
+            value={options?.departments.find((d) => d.id === department)?.name ?? "All"}
+            onPress={() => setPicker("department")}
+          />
         </View>
       </View>
-      <OptionSheet visible={picker === "actor"} onClose={() => setPicker(null)} title="User" searchable value={actor || "ANY"} options={[{ value: "ANY", label: "Anyone" }, ...(options?.actors ?? []).map((a) => ({ value: a.id, label: a.name, description: a.email }))]} onSelect={(v) => (setActor(v === "ANY" ? "" : v), setPicker(null))} />
-      <OptionSheet visible={picker === "action"} onClose={() => setPicker(null)} title="Action" searchable value={action || "ANY"} options={[{ value: "ANY", label: "Any action" }, ...(options?.actions ?? []).map((a) => ({ value: a, label: humanize(a) }))]} onSelect={(v) => (setAction(v === "ANY" ? "" : v), setPicker(null))} />
-      <OptionSheet visible={picker === "outcome"} onClose={() => setPicker(null)} title="Status" value={outcome || "ANY"} options={[{ value: "ANY", label: "Any" }, { value: "SUCCESS", label: "Success" }, { value: "DENIED", label: "Denied" }, { value: "FAILED", label: "Failed" }]} onSelect={(v) => (setOutcome(v === "ANY" ? "" : v), setPicker(null))} />
-      <OptionSheet visible={picker === "department"} onClose={() => setPicker(null)} title="Department" searchable value={department || "ANY"} options={[{ value: "ANY", label: "All" }, ...(options?.departments ?? []).map((d) => ({ value: d.id, label: d.name }))]} onSelect={(v) => (setDepartment(v === "ANY" ? "" : v), setPicker(null))} />
+      <OptionSheet
+        visible={picker === "actor"}
+        onClose={() => setPicker(null)}
+        title="User"
+        searchable
+        value={actor || "ANY"}
+        options={[{ value: "ANY", label: "Anyone" }, ...(options?.actors ?? []).map((a) => ({ value: a.id, label: a.name, description: a.email }))]}
+        onSelect={(v) => (setActor(v === "ANY" ? "" : v), setPicker(null))}
+      />
+      <OptionSheet
+        visible={picker === "action"}
+        onClose={() => setPicker(null)}
+        title="Action"
+        searchable
+        value={action || "ANY"}
+        options={[{ value: "ANY", label: "Any action" }, ...(options?.actions ?? []).map((a) => ({ value: a, label: humanize(a) }))]}
+        onSelect={(v) => (setAction(v === "ANY" ? "" : v), setPicker(null))}
+      />
+      <OptionSheet
+        visible={picker === "outcome"}
+        onClose={() => setPicker(null)}
+        title="Status"
+        value={outcome || "ANY"}
+        options={[
+          { value: "ANY", label: "Any" },
+          { value: "SUCCESS", label: "Success" },
+          { value: "DENIED", label: "Denied" },
+          { value: "FAILED", label: "Failed" },
+        ]}
+        onSelect={(v) => (setOutcome(v === "ANY" ? "" : v), setPicker(null))}
+      />
+      <OptionSheet
+        visible={picker === "department"}
+        onClose={() => setPicker(null)}
+        title="Department"
+        searchable
+        value={department || "ANY"}
+        options={[{ value: "ANY", label: "All" }, ...(options?.departments ?? []).map((d) => ({ value: d.id, label: d.name }))]}
+        onSelect={(v) => (setDepartment(v === "ANY" ? "" : v), setPicker(null))}
+      />
     </BottomSheet>
   );
 }
 
 /* H-04 */
-function ExportSheet({ visible, onClose, filters, count, section, periodLabel }: { visible: boolean; onClose: () => void; filters: AuditFilters; count: number; section: string; periodLabel: string }) {
+function ExportSheet({
+  visible,
+  onClose,
+  filters,
+  count,
+  section,
+  periodLabel,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  filters: AuditFilters;
+  count: number;
+  section: string;
+  periodLabel: string;
+}) {
   const [busy, setBusy] = useState(false);
   async function run() {
     setBusy(true);
@@ -251,7 +406,13 @@ function ExportSheet({ visible, onClose, filters, count, section, periodLabel }:
     }
   }
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Export audit report" subtitle={`${SECTION_LONG[section]} · ${periodLabel} · ${formatCount(count)} events`} footer={<Button label="Export & share" icon={Download} onPress={run} loading={busy} style={{ flex: 1 }} testID="audit-export-share" />}>
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      title="Export audit report"
+      subtitle={`${SECTION_LONG[section]} · ${periodLabel} · ${formatCount(count)} events`}
+      footer={<Button label="Export & share" icon={Download} onPress={run} loading={busy} style={{ flex: 1 }} testID="audit-export-share" />}
+    >
       <Card style={{ borderColor: colors.primary500, backgroundColor: colors.primary50 }}>
         <Text variant="bodyStrong">CSV (Excel)</Text>
         <Text variant="caption">All columns, one row per event (up to 10,000)</Text>

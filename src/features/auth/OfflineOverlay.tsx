@@ -53,7 +53,10 @@ export function OfflineOverlay() {
   if (!offline || locked) return null;
   return (
     <Modal visible transparent={false} animationType="fade" statusBarTranslucent onRequestClose={() => {}}>
-      <View style={{ flex: 1, backgroundColor: colors.canvas, alignItems: "center", justifyContent: "center", padding: spacing.xxl, gap: spacing.md }} testID="offline">
+      <View
+        style={{ flex: 1, backgroundColor: colors.canvas, alignItems: "center", justifyContent: "center", padding: spacing.xxl, gap: spacing.md }}
+        testID="offline"
+      >
         <IconTile icon={WifiOff} size={56} color={colors.muted} bg={colors.greyBg} />
         <Text variant="title" center>
           You’re offline
@@ -61,7 +64,14 @@ export function OfflineOverlay() {
         <Text center color={colors.ink2} style={{ maxWidth: 300 }}>
           M-DESK needs a connection to show live data and to make changes. Nothing you do is lost: no change is sent until you’re back online.
         </Text>
-        <Button label="Try again" icon={RefreshCw} onPress={retry} loading={checking} style={{ alignSelf: "stretch", marginTop: spacing.md }} testID="offline-retry" />
+        <Button
+          label="Try again"
+          icon={RefreshCw}
+          onPress={retry}
+          loading={checking}
+          style={{ alignSelf: "stretch", marginTop: spacing.md }}
+          testID="offline-retry"
+        />
         <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
           <Text variant="caption">Checking again in {left} s ·</Text>
           <DecisionTag id="OD-11" />

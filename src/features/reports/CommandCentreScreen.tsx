@@ -34,7 +34,15 @@ import { formatCount, formatISTDate, formatLakh } from "@/utils/format";
 import { roleLabel } from "@/utils/text";
 import { BAR_COLORS, isStale, kpi, PENDING_GROUPS, PERIODS, periodOf, periodStart, tabOf, type CcPeriodKey, type CcTab } from "./register";
 
-const STATUS_LABEL: Record<string, string> = { PUBLISHED: "Published", APPROVED: "Approved", IN_REVIEW: "In Review", DRAFT: "Draft", CHANGES_REQUESTED: "Changes requested", REVISED: "Revised", ARCHIVED: "Archived" };
+const STATUS_LABEL: Record<string, string> = {
+  PUBLISHED: "Published",
+  APPROVED: "Approved",
+  IN_REVIEW: "In Review",
+  DRAFT: "Draft",
+  CHANGES_REQUESTED: "Changes requested",
+  REVISED: "Revised",
+  ARCHIVED: "Archived",
+};
 
 /**
  * C-01 … C-08 Command Centre (web /reports). Department + Period filters apply to every tab and live
@@ -96,14 +104,26 @@ export default function CommandCentreScreen() {
           {tab === "people" ? <PeopleTab data={data} /> : null}
         </ScrollView>
       ) : null}
-      <FilterSheet key={String(sheet)} visible={sheet} onClose={() => setSheet(false)} departments={data?.departments ?? []} dept={dept?.slug ?? null} period={period} onApply={(d, p) => (set({ dept: d ?? undefined, period: p }), setSheet(false))} />
+      <FilterSheet
+        key={String(sheet)}
+        visible={sheet}
+        onClose={() => setSheet(false)}
+        departments={data?.departments ?? []}
+        dept={dept?.slug ?? null}
+        period={period}
+        onApply={(d, p) => (set({ dept: d ?? undefined, period: p }), setSheet(false))}
+      />
     </Screen>
   );
 }
 
 function FilterChip({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={{ minHeight: 36, justifyContent: "center", paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.primary900, maxWidth: 170 }}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={{ minHeight: 36, justifyContent: "center", paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.primary900, maxWidth: 170 }}
+    >
       <Text style={{ color: "#FFFFFF", fontFamily: fonts.semibold, fontSize: 12 }} numberOfLines={1}>
         {label}
       </Text>
@@ -128,16 +148,56 @@ function Overview({ data, onTab }: { data: CommandCentre; onTab: (t: CcTab) => v
     <>
       <TileGrid>
         {data.overdue ? (
-          <KpiTile label="Overdue tasks" value={overdue!} caption={top ? `${top.deptName} carries the most (${top.count})` : "Nothing overdue"} footer={footer("overdue_tasks", data.asOf)} icon={ClipboardList} tint="red" onPress={() => onTab("tasks")} stale={isStale(data.asOf, "daily")} testID="cc-overdue" />
+          <KpiTile
+            label="Overdue tasks"
+            value={overdue!}
+            caption={top ? `${top.deptName} carries the most (${top.count})` : "Nothing overdue"}
+            footer={footer("overdue_tasks", data.asOf)}
+            icon={ClipboardList}
+            tint="red"
+            onPress={() => onTab("tasks")}
+            stale={isStale(data.asOf, "daily")}
+            testID="cc-overdue"
+          />
         ) : null}
         {data.approvals ? (
-          <KpiTile label="Approval backlog" value={backlog!} caption={backlog ? `oldest ${oldest} days past SLA` : "Nothing past SLA"} footer={footer("approval_backlog", data.asOf)} icon={ListChecks} tint="amber" onPress={() => onTab("approvals")} stale={isStale(data.asOf, "daily")} testID="cc-approvals" />
+          <KpiTile
+            label="Approval backlog"
+            value={backlog!}
+            caption={backlog ? `oldest ${oldest} days past SLA` : "Nothing past SLA"}
+            footer={footer("approval_backlog", data.asOf)}
+            icon={ListChecks}
+            tint="amber"
+            onPress={() => onTab("approvals")}
+            stale={isStale(data.asOf, "daily")}
+            testID="cc-approvals"
+          />
         ) : null}
         {data.payments ? (
-          <KpiTile label="Payment approval backlog" value={formatLakh(data.payments.awaitingFinanceTotal)} caption={`${data.payments.awaitingFinance} chains awaiting Finance/DoA`} footer={footer("payment_backlog", data.asOf)} icon={IndianRupee} tint="blue" onPress={() => onTab("payments")} stale={isStale(data.asOf, "daily")} testID="cc-payments" />
+          <KpiTile
+            label="Payment approval backlog"
+            value={formatLakh(data.payments.awaitingFinanceTotal)}
+            caption={`${data.payments.awaitingFinance} chains awaiting Finance/DoA`}
+            footer={footer("payment_backlog", data.asOf)}
+            icon={IndianRupee}
+            tint="blue"
+            onPress={() => onTab("payments")}
+            stale={isStale(data.asOf, "daily")}
+            testID="cc-payments"
+          />
         ) : null}
         {data.headcount ? (
-          <KpiTile label="Headcount" value={formatCount(headcount)} caption={`across ${data.headcount.length} departments`} footer={footer("headcount", data.asOf)} icon={Users} tint="green" onPress={() => onTab("people")} stale={isStale(data.asOf, "monthly")} testID="cc-headcount" />
+          <KpiTile
+            label="Headcount"
+            value={formatCount(headcount)}
+            caption={`across ${data.headcount.length} departments`}
+            footer={footer("headcount", data.asOf)}
+            icon={Users}
+            tint="green"
+            onPress={() => onTab("people")}
+            stale={isStale(data.asOf, "monthly")}
+            testID="cc-headcount"
+          />
         ) : null}
       </TileGrid>
       <Banner tone="info">Numbers are live. Tap any tile to see the records behind it.</Banner>
@@ -176,13 +236,28 @@ function Overview({ data, onTab }: { data: CommandCentre; onTab: (t: CcTab) => v
 }
 
 /* C-04 */
-function TasksTab({ data, heads, period }: { data: CommandCentre; heads?: { users: { name: string; role: string; memberships: { departmentId: string }[] }[] }; period: CcPeriodKey }) {
+function TasksTab({
+  data,
+  heads,
+  period,
+}: {
+  data: CommandCentre;
+  heads?: { users: { name: string; role: string; memberships: { departmentId: string }[] }[] };
+  period: CcPeriodKey;
+}) {
   const rows = data.overdue ?? [];
   const total = rows.reduce((n, r) => n + r.count, 0);
   const max = Math.max(1, ...rows.map((r) => r.count));
   const headOf = (deptId: string) => heads?.users.find((u) => u.role === "ADMIN" && u.memberships.some((m) => m.departmentId === deptId))?.name;
   const open = (slug?: string) => router.push({ pathname: "/reports/overdue", params: { dept: slug ?? data.filters.dept ?? "", period } });
-  if (!rows.length) return <Card><Text center variant="caption">No overdue tasks for these filters.</Text></Card>;
+  if (!rows.length)
+    return (
+      <Card>
+        <Text center variant="caption">
+          No overdue tasks for these filters.
+        </Text>
+      </Card>
+    );
   return (
     <>
       <Card style={{ gap: 6 }}>
@@ -217,7 +292,8 @@ function TasksTab({ data, heads, period }: { data: CommandCentre; heads?: { user
   );
 }
 
-const deptName = (data: CommandCentre, slug: string | null) => (slug ? (data.departments.find((d) => d.slug === slug)?.name ?? slug) : "Requester's department");
+const deptName = (data: CommandCentre, slug: string | null) =>
+  slug ? (data.departments.find((d) => d.slug === slug)?.name ?? slug) : "Requester's department";
 
 /* C-05 */
 function ApprovalsTab({ data }: { data: CommandCentre }) {
@@ -276,8 +352,22 @@ function PaymentsTab({ data }: { data: CommandCentre }) {
         </View>
       </Banner>
       <TileGrid>
-        <KpiTile label="Open chains" value={p.chains} caption={`${formatLakh(p.totalAmount)} total`} icon={IndianRupee} tint="blue" onPress={() => router.push("/workflows")} />
-        <KpiTile label="Awaiting Finance/DoA" value={p.awaitingFinance} caption={formatLakh(p.awaitingFinanceTotal)} icon={IndianRupee} tint="amber" onPress={() => router.push("/workflows")} />
+        <KpiTile
+          label="Open chains"
+          value={p.chains}
+          caption={`${formatLakh(p.totalAmount)} total`}
+          icon={IndianRupee}
+          tint="blue"
+          onPress={() => router.push("/workflows")}
+        />
+        <KpiTile
+          label="Awaiting Finance/DoA"
+          value={p.awaitingFinance}
+          caption={formatLakh(p.awaitingFinanceTotal)}
+          icon={IndianRupee}
+          tint="amber"
+          onPress={() => router.push("/workflows")}
+        />
         <KpiTile label="Past due" value={p.overdue} caption="chain" icon={CircleAlert} tint="red" onPress={() => router.push("/workflows")} />
       </TileGrid>
       <Card style={{ gap: 6 }}>
@@ -287,7 +377,17 @@ function PaymentsTab({ data }: { data: CommandCentre }) {
         {p.byStage.length === 0 ? (
           <Text variant="caption">No open money chains for these filters.</Text>
         ) : (
-          p.byStage.map((s, i) => <BarRow key={`${s.step}-${s.role}-${s.dept}`} label={s.role ? `${roleLabel(s.role)} · ${s.step}` : s.step} value={s.total} max={max} display={formatLakh(s.total)} color={BAR_COLORS[i % BAR_COLORS.length]} onPress={() => router.push("/workflows")} />)
+          p.byStage.map((s, i) => (
+            <BarRow
+              key={`${s.step}-${s.role}-${s.dept}`}
+              label={s.role ? `${roleLabel(s.role)} · ${s.step}` : s.step}
+              value={s.total}
+              max={max}
+              display={formatLakh(s.total)}
+              color={BAR_COLORS[i % BAR_COLORS.length]}
+              onPress={() => router.push("/workflows")}
+            />
+          ))
         )}
       </Card>
       <Text variant="caption">Payment figures are computed on the server; the phone only formats them (₹, en-IN).</Text>
@@ -296,7 +396,17 @@ function PaymentsTab({ data }: { data: CommandCentre }) {
 }
 
 /* C-07 */
-function DocumentsTab({ data, docs, deptId, period }: { data: CommandCentre; docs: { departmentId: string; status: string; createdAt: string }[]; deptId: string | null; period: CcPeriodKey }) {
+function DocumentsTab({
+  data,
+  docs,
+  deptId,
+  period,
+}: {
+  data: CommandCentre;
+  docs: { departmentId: string; status: string; createdAt: string }[];
+  deptId: string | null;
+  period: CcPeriodKey;
+}) {
   const start = periodStart(period);
   const rows = docs.filter((d) => (!deptId || d.departmentId === deptId) && (!start || new Date(d.createdAt) >= start));
   const byStatus = Object.entries(rows.reduce<Record<string, number>>((m, d) => ((m[d.status] = (m[d.status] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
@@ -308,7 +418,11 @@ function DocumentsTab({ data, docs, deptId, period }: { data: CommandCentre; doc
   return (
     <>
       <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.lg }}>
-        <Donut centerValue={formatCount(deptId || start ? rows.length : data.documentCount)} centerLabel="visible" slices={byStatus.map(([s, n]) => ({ name: s, value: n, color: DOC_STATUS_COLORS[s] ?? colors.subtle }))} />
+        <Donut
+          centerValue={formatCount(deptId || start ? rows.length : data.documentCount)}
+          centerLabel="visible"
+          slices={byStatus.map(([s, n]) => ({ name: s, value: n, color: DOC_STATUS_COLORS[s] ?? colors.subtle }))}
+        />
         <View style={{ flex: 1, gap: 6 }}>
           {byStatus.map(([s, n]) => (
             <Pressable key={s} onPress={() => router.push({ pathname: "/documents", params: { status: s, ...(deptId ? { departmentId: deptId } : {}) } })}>
@@ -327,7 +441,14 @@ function DocumentsTab({ data, docs, deptId, period }: { data: CommandCentre; doc
           </Text>
         </View>
         {byDept.map(([id, n], i) => (
-          <BarRow key={id} label={name(id)} value={n} max={max} color={BAR_COLORS[i % BAR_COLORS.length]} onPress={() => router.push({ pathname: "/documents", params: { departmentId: id } })} />
+          <BarRow
+            key={id}
+            label={name(id)}
+            value={n}
+            max={max}
+            color={BAR_COLORS[i % BAR_COLORS.length]}
+            onPress={() => router.push({ pathname: "/documents", params: { departmentId: id } })}
+          />
         ))}
       </Card>
       <Text variant="caption">Counted only over documents you may see (L1–L4).</Text>
@@ -344,13 +465,28 @@ function PeopleTab({ data }: { data: CommandCentre }) {
   const shown = all ? rows : rows.slice(0, 7);
   return (
     <>
-      <KpiTile label="Headcount" value={formatCount(total)} caption="active accounts" footer={footer("headcount", data.asOf)} icon={Users} tint="green" stale={isStale(data.asOf, "monthly")} />
+      <KpiTile
+        label="Headcount"
+        value={formatCount(total)}
+        caption="active accounts"
+        footer={footer("headcount", data.asOf)}
+        icon={Users}
+        tint="green"
+        stale={isStale(data.asOf, "monthly")}
+      />
       <Card style={{ gap: 6 }}>
         <Text variant="heading" style={{ marginBottom: 6 }}>
           By department
         </Text>
         {shown.map((r, i) => (
-          <BarRow key={r.deptId} label={r.deptName} value={r.total} max={max} color={BAR_COLORS[i % BAR_COLORS.length]} onPress={() => router.push({ pathname: "/users", params: { dept: r.deptId } })} />
+          <BarRow
+            key={r.deptId}
+            label={r.deptName}
+            value={r.total}
+            max={max}
+            color={BAR_COLORS[i % BAR_COLORS.length]}
+            onPress={() => router.push({ pathname: "/users", params: { dept: r.deptId } })}
+          />
         ))}
         {rows.length > 7 && !all ? (
           <Pressable onPress={() => setAll(true)} hitSlop={8}>
@@ -363,7 +499,21 @@ function PeopleTab({ data }: { data: CommandCentre }) {
 }
 
 /* C-03 */
-function FilterSheet({ visible, onClose, departments, dept, period, onApply }: { visible: boolean; onClose: () => void; departments: { id: string; name: string; slug: string }[]; dept: string | null; period: CcPeriodKey; onApply: (dept: string | null, period: CcPeriodKey) => void }) {
+function FilterSheet({
+  visible,
+  onClose,
+  departments,
+  dept,
+  period,
+  onApply,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  departments: { id: string; name: string; slug: string }[];
+  dept: string | null;
+  period: CcPeriodKey;
+  onApply: (dept: string | null, period: CcPeriodKey) => void;
+}) {
   const [d, setD] = useState<string | null>(dept);
   const [p, setP] = useState<CcPeriodKey>(period);
   const [more, setMore] = useState(false);
@@ -387,7 +537,14 @@ function FilterSheet({ visible, onClose, departments, dept, period, onApply }: {
       <Text variant="overline">DEPARTMENT</Text>
       <View>
         {[{ slug: null as string | null, name: "All departments", id: "all" }, ...list].map((x) => (
-          <ListRow key={x.id} title={x.name} chevron={false} onPress={() => setD(x.slug)} right={<Radio on={d === x.slug} />} testID={`cc-dept-${x.slug ?? "all"}`} />
+          <ListRow
+            key={x.id}
+            title={x.name}
+            chevron={false}
+            onPress={() => setD(x.slug)}
+            right={<Radio on={d === x.slug} />}
+            testID={`cc-dept-${x.slug ?? "all"}`}
+          />
         ))}
         {!more && departments.length > 4 ? (
           <Pressable onPress={() => setMore(true)} style={{ padding: spacing.md }}>
@@ -401,7 +558,17 @@ function FilterSheet({ visible, onClose, departments, dept, period, onApply }: {
 
 function Radio({ on }: { on: boolean }) {
   return (
-    <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? colors.primary500 : colors.borderStrong, alignItems: "center", justifyContent: "center" }}>
+    <View
+      style={{
+        width: 22,
+        height: 22,
+        borderRadius: 11,
+        borderWidth: 2,
+        borderColor: on ? colors.primary500 : colors.borderStrong,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
       {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary500 }} /> : null}
     </View>
   );

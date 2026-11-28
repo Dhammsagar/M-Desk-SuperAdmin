@@ -6,7 +6,8 @@ export const isMoneyType = (key: string) => MONEY_TYPES.includes(key);
 
 /** F-03: Approve, Return and Reject all take a comment of at least 3 characters (engine rule on the phone). */
 export const DECISION_MIN = 3;
-export const decisionCommentError = (comment: string) => (comment.trim().length >= DECISION_MIN ? null : "Write at least 3 characters so the requester knows what to fix");
+export const decisionCommentError = (comment: string) =>
+  comment.trim().length >= DECISION_MIN ? null : "Write at least 3 characters so the requester knows what to fix";
 
 /** DoA routing as the server does it: the smallest tier ceiling that covers the amount (placeholders, OD-05). */
 export function resolveStep(step: WfStep, amount: number | null): { role: string; dept: string | null; tierUpTo: number | null } {

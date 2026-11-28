@@ -33,9 +33,24 @@ export function ForgotPasswordScreen() {
   }
 
   return (
-    <AuthScaffold eyebrow="ACCOUNT RECOVERY" title="Reset your password" subtitle="Enter your work email. If it belongs to an account, we'll email a link to set a new password." onBack={() => router.back()}>
+    <AuthScaffold
+      eyebrow="ACCOUNT RECOVERY"
+      title="Reset your password"
+      subtitle="Enter your work email. If it belongs to an account, we'll email a link to set a new password."
+      onBack={() => router.back()}
+    >
       {error ? <Banner tone="red">{error}</Banner> : null}
-      <TextField label="Work email or username" icon={Mail} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" onSubmitEditing={submit} testID="forgot-email" />
+      <TextField
+        label="Work email or username"
+        icon={Mail}
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        keyboardType="email-address"
+        autoComplete="email"
+        onSubmitEditing={submit}
+        testID="forgot-email"
+      />
       <Button label="Send reset link" icon={Send} onPress={submit} disabled={!valid} loading={busy} testID="send-reset" />
       <View style={{ alignItems: "center" }}>
         <LinkText label="Back to sign in" onPress={() => router.replace("/sign-in")} />
@@ -60,13 +75,16 @@ export function CheckEmailScreen() {
       <View style={{ alignItems: "center", paddingVertical: 12 }}>
         <IconTile icon={MailCheck} size={56} />
       </View>
-      <Banner tone="grey">Didn’t arrive in 5 minutes? Check spam, or ask the IT Administrator to look at Email activity (J-08). The link works for 10 minutes and only once.</Banner>
+      <Banner tone="grey">
+        Didn’t arrive in 5 minutes? Check spam, or ask the IT Administrator to look at Email activity (J-08). The link works for 10 minutes and only once.
+      </Banner>
       <Button
         label="Open email app"
         icon={Mail}
         variant="secondary"
         onPress={() => {
-          const url = Platform.OS === "android" ? "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_EMAIL;end" : "message://";
+          const url =
+            Platform.OS === "android" ? "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_EMAIL;end" : "message://";
           Linking.openURL(url).catch(() => Linking.openURL("mailto:"));
         }}
       />

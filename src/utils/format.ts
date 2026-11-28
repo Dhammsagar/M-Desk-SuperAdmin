@@ -48,7 +48,10 @@ export function parseINR(text: string): number | null {
 
 /** Live grouping while typing an amount. */
 export function typeINR(text: string): string {
-  const digits = text.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 13);
+  const digits = text
+    .replace(/\D/g, "")
+    .replace(/^0+(?=\d)/, "")
+    .slice(0, 13);
   return digits ? groupIN(digits) : "";
 }
 
@@ -56,7 +59,15 @@ type IstParts = { year: number; month: number; day: number; hour: number; minute
 
 export function istParts(input: Date | string | number): IstParts {
   const d = new Date(new Date(input).getTime() + IST_OFFSET_MS);
-  return { year: d.getUTCFullYear(), month: d.getUTCMonth(), day: d.getUTCDate(), hour: d.getUTCHours(), minute: d.getUTCMinutes(), second: d.getUTCSeconds(), weekday: d.getUTCDay() };
+  return {
+    year: d.getUTCFullYear(),
+    month: d.getUTCMonth(),
+    day: d.getUTCDate(),
+    hour: d.getUTCHours(),
+    minute: d.getUTCMinutes(),
+    second: d.getUTCSeconds(),
+    weekday: d.getUTCDay(),
+  };
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -137,4 +148,5 @@ export function formatBytes(n: number): string {
 }
 
 /** Whole days between two instants (floor), for "4 days past SLA". */
-export const daysBetween = (from: Date | string, to: Date | string = new Date()) => Math.floor((new Date(to).getTime() - new Date(from).getTime()) / 86_400_000);
+export const daysBetween = (from: Date | string, to: Date | string = new Date()) =>
+  Math.floor((new Date(to).getTime() - new Date(from).getTime()) / 86_400_000);

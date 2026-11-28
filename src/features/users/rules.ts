@@ -8,13 +8,18 @@ export type GrantDraft = { departmentId: string | null; action: string | null; r
 /** The red "Confidential (L4)" tick shows only for View, and only for a Super Admin granting (E-12, F8). */
 export const canOfferL4 = (action: string | null, viewerIsSuperAdmin: boolean) => action === "VIEW" && viewerIsSuperAdmin;
 
-export function grantErrors(d: GrantDraft, viewerIsSuperAdmin: boolean, today: string): Partial<Record<"departmentId" | "action" | "reason" | "expiresOn" | "namedL4", string>> {
+export function grantErrors(
+  d: GrantDraft,
+  viewerIsSuperAdmin: boolean,
+  today: string,
+): Partial<Record<"departmentId" | "action" | "reason" | "expiresOn" | "namedL4", string>> {
   const e: Partial<Record<"departmentId" | "action" | "reason" | "expiresOn" | "namedL4", string>> = {};
   if (!d.departmentId) e.departmentId = "Choose a department";
   if (!d.action) e.action = "Choose a permission";
   if (d.reason.trim().length < 3) e.reason = "Reason is required (at least 3 characters)";
   if (d.expiresOn) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.expiresOn) || Number.isNaN(new Date(`${d.expiresOn}T00:00:00+05:30`).getTime())) e.expiresOn = "Use a date like 2026-12-31";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.expiresOn) || Number.isNaN(new Date(`${d.expiresOn}T00:00:00+05:30`).getTime()))
+      e.expiresOn = "Use a date like 2026-12-31";
     else if (d.expiresOn < today) e.expiresOn = "The end date can't be in the past";
   }
   if (d.namedL4 && !canOfferL4(d.action, viewerIsSuperAdmin)) e.namedL4 = "Confidential (L4) access is only a View grant, given by the Super Admin";
@@ -39,7 +44,10 @@ export function filterUsers(users: User[], f: UserFilters): User[] {
   return users.filter(
     (u) =>
       (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) &&
-      (f.status === "any" || (f.status === "active" && u.status === "ACTIVE" && !u.invitePending) || (f.status === "invite" && u.invitePending) || (f.status === "disabled" && u.status === "DISABLED")) &&
+      (f.status === "any" ||
+        (f.status === "active" && u.status === "ACTIVE" && !u.invitePending) ||
+        (f.status === "invite" && u.invitePending) ||
+        (f.status === "disabled" && u.status === "DISABLED")) &&
       (!f.role || u.role === f.role) &&
       (!f.dept || u.memberships.some((m) => m.departmentId === f.dept)),
   );

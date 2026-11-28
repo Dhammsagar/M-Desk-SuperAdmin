@@ -54,9 +54,31 @@ export default function AddUserScreen() {
       <AppBar title="Add user" close={() => router.back()} />
       <Body>
         <Text variant="caption">They get an email with a link to set their own password.</Text>
-        {error ? <Banner tone="red" testID="add-user-error">{error}</Banner> : null}
-        <TextField label="Full name" required value={name} onChangeText={setName} autoCapitalize="words" error={touched ? errors.name : null} testID="new-name" />
-        <TextField label="Work email" required icon={Mail} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" error={touched ? errors.email : null} testID="new-email" />
+        {error ? (
+          <Banner tone="red" testID="add-user-error">
+            {error}
+          </Banner>
+        ) : null}
+        <TextField
+          label="Full name"
+          required
+          value={name}
+          onChangeText={setName}
+          autoCapitalize="words"
+          error={touched ? errors.name : null}
+          testID="new-name"
+        />
+        <TextField
+          label="Work email"
+          required
+          icon={Mail}
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          error={touched ? errors.email : null}
+          testID="new-email"
+        />
         <SelectField label="Role" required value={role ? roleLabel(role) : null} onPress={() => setPicker(true)} error={touched ? errors.role : null} />
         {role ? (
           <Banner tone="grey">
@@ -68,14 +90,24 @@ export default function AddUserScreen() {
         <Text variant="caption">Departments are added afterwards on the user.</Text>
       </Body>
       <PinnedBottomAction>
-        <Button label="Add user & send invite" icon={Send} onPress={() => (setTouched(true), ok && m.mutate())} loading={m.isPending} disabled={touched && !ok} style={{ flex: 1 }} testID="send-invite" />
+        <Button
+          label="Add user & send invite"
+          icon={Send}
+          onPress={() => (setTouched(true), ok && m.mutate())}
+          loading={m.isPending}
+          disabled={touched && !ok}
+          style={{ flex: 1 }}
+          testID="send-invite"
+        />
       </PinnedBottomAction>
       <OptionSheet
         visible={picker}
         onClose={() => setPicker(false)}
         title="Role"
         value={role}
-        options={[...roles].sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((r) => ({ value: r, label: roleLabel(r), description: roleDescription(r) }))}
+        options={[...roles]
+          .sort((a, b) => order.indexOf(a) - order.indexOf(b))
+          .map((r) => ({ value: r, label: roleLabel(r), description: roleDescription(r) }))}
         onSelect={(r) => (setRole(r), setPicker(false))}
       />
     </Screen>

@@ -41,7 +41,14 @@ export function KpiTile({
 }) {
   const t = TINTS[tint];
   return (
-    <Pressable testID={testID} disabled={!onPress} onPress={onPress} accessibilityRole={onPress ? "button" : undefined} accessibilityLabel={`${label}: ${value}`} style={({ pressed }) => [styles.kpi, { backgroundColor: t.bg, borderColor: t.border }, pressed && { opacity: 0.9 }]}>
+    <Pressable
+      testID={testID}
+      disabled={!onPress}
+      onPress={onPress}
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityLabel={`${label}: ${value}`}
+      style={({ pressed }) => [styles.kpi, { backgroundColor: t.bg, borderColor: t.border }, pressed && { opacity: 0.9 }]}
+    >
       <View style={styles.kpiTop}>
         <View style={[styles.kpiIcon, { backgroundColor: t.iconBg }]}>
           <Icon size={18} color={t.icon} strokeWidth={2} />
@@ -72,10 +79,34 @@ export function KpiTile({
 }
 
 /** Compact white stat tile with icon (E-01, H-01, J-02). */
-export function StatTile({ value, label, caption, icon: Icon, tint = "blue", onPress, alarm, testID }: { value: string | number; label: string; caption?: string; icon: IconType; tint?: Tint; onPress?: () => void; alarm?: boolean; testID?: string }) {
+export function StatTile({
+  value,
+  label,
+  caption,
+  icon: Icon,
+  tint = "blue",
+  onPress,
+  alarm,
+  testID,
+}: {
+  value: string | number;
+  label: string;
+  caption?: string;
+  icon: IconType;
+  tint?: Tint;
+  onPress?: () => void;
+  alarm?: boolean;
+  testID?: string;
+}) {
   const t = alarm ? TINTS.red : TINTS[tint];
   return (
-    <Pressable testID={testID} disabled={!onPress} onPress={onPress} accessibilityLabel={`${label}: ${value}`} style={[styles.stat, alarm && { backgroundColor: TINTS.red.bg, borderColor: TINTS.red.border }]}>
+    <Pressable
+      testID={testID}
+      disabled={!onPress}
+      onPress={onPress}
+      accessibilityLabel={`${label}: ${value}`}
+      style={[styles.stat, alarm && { backgroundColor: TINTS.red.bg, borderColor: TINTS.red.border }]}
+    >
       <View style={[styles.statIcon, { backgroundColor: t.iconBg }]}>
         <Icon size={16} color={t.icon} strokeWidth={2} />
       </View>
@@ -97,10 +128,33 @@ export function StatTile({ value, label, caption, icon: Icon, tint = "blue", onP
 }
 
 /** Horizontal bar row: label, bar scaled to max, value (C-04, C-07, C-08). */
-export function BarRow({ label, value, max, color = colors.primary500, display, onPress, testID }: { label: string; value: number; max: number; color?: string; display?: string; onPress?: () => void; testID?: string }) {
+export function BarRow({
+  label,
+  value,
+  max,
+  color = colors.primary500,
+  display,
+  onPress,
+  testID,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  color?: string;
+  display?: string;
+  onPress?: () => void;
+  testID?: string;
+}) {
   const pct = max > 0 ? Math.max(0.03, Math.min(1, value / max)) : 0;
   return (
-    <Pressable testID={testID} disabled={!onPress} onPress={onPress} accessibilityRole={onPress ? "button" : undefined} accessibilityLabel={`${label}: ${display ?? value}`} style={styles.bar}>
+    <Pressable
+      testID={testID}
+      disabled={!onPress}
+      onPress={onPress}
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityLabel={`${label}: ${display ?? value}`}
+      style={styles.bar}
+    >
       <Text variant="caption" color={colors.ink2} style={{ width: 110 }} numberOfLines={1}>
         {label}
       </Text>
@@ -115,9 +169,31 @@ export function BarRow({ label, value, max, color = colors.primary500, display, 
 }
 
 /** Alert card with the severity colour on its left edge (D-01). */
-export function AlertCard({ title, subtitle, severity, status, meta, onPress, testID }: { title: string; subtitle?: string; severity: SeverityKey; status: string; meta: string; onPress?: () => void; testID?: string }) {
+export function AlertCard({
+  title,
+  subtitle,
+  severity,
+  status,
+  meta,
+  onPress,
+  testID,
+}: {
+  title: string;
+  subtitle?: string;
+  severity: SeverityKey;
+  status: string;
+  meta: string;
+  onPress?: () => void;
+  testID?: string;
+}) {
   return (
-    <Pressable testID={testID} onPress={onPress} accessibilityRole="button" accessibilityLabel={`${SEV[severity].label} alert: ${title}`} style={({ pressed }) => [styles.alert, { borderLeftColor: SEV[severity].edge }, pressed && { opacity: 0.9 }]}>
+    <Pressable
+      testID={testID}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${SEV[severity].label} alert: ${title}`}
+      style={({ pressed }) => [styles.alert, { borderLeftColor: SEV[severity].edge }, pressed && { opacity: 0.9 }]}
+    >
       <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}>
         <Text variant="bodyStrong" style={{ flex: 1 }} numberOfLines={2}>
           {title}
@@ -148,7 +224,19 @@ const styles = StyleSheet.create({
   kpiTop: { flexDirection: "row", alignItems: "center", gap: 6 },
   kpiIcon: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   kpiFooter: { marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderStyle: "dashed", borderTopColor: colors.borderStrong },
-  stat: { flexBasis: "47%", flexGrow: 1, flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.md, minHeight: 64 },
+  stat: {
+    flexBasis: "47%",
+    flexGrow: 1,
+    flexDirection: "row",
+    gap: 10,
+    alignItems: "center",
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    minHeight: 64,
+  },
   statIcon: { width: 32, height: 32, borderRadius: radius.sm + 2, alignItems: "center", justifyContent: "center" },
   bar: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 32 },
   track: { flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.greyBg, overflow: "hidden" },

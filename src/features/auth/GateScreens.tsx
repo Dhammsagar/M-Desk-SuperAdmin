@@ -1,4 +1,3 @@
-
 import { Linking, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -24,17 +23,26 @@ export function NotSuperAdminScreen() {
           This app is for the Super Admin
         </Text>
         <Text center color={colors.ink2}>
-          Your account{refused ? <Text variant="bodyStrong"> ({refused.email})</Text> : null} is set up as <Text variant="bodyStrong">{refused ? roleLabel(refused.role) : "another role"}</Text>. Use the M-DESK Employee app or the web for your work.
+          Your account{refused ? <Text variant="bodyStrong"> ({refused.email})</Text> : null} is set up as{" "}
+          <Text variant="bodyStrong">{refused ? roleLabel(refused.role) : "another role"}</Text>. Use the M-DESK Employee app or the web for your work.
         </Text>
       </View>
       <Button
         label="Open M-DESK Employee"
         icon={ExternalLink}
         onPress={() =>
-          Linking.openURL(`market://details?id=${EMPLOYEE_PACKAGE}`).catch(() => Linking.openURL(`https://play.google.com/store/apps/details?id=${EMPLOYEE_PACKAGE}`))
+          Linking.openURL(`market://details?id=${EMPLOYEE_PACKAGE}`).catch(() =>
+            Linking.openURL(`https://play.google.com/store/apps/details?id=${EMPLOYEE_PACKAGE}`),
+          )
         }
       />
-      <Button label="Sign out" icon={LogOut} variant="secondary" onPress={() => useSession.getState().reset({ phase: "signedOut" })} testID="refused-sign-out" />
+      <Button
+        label="Sign out"
+        icon={LogOut}
+        variant="secondary"
+        onPress={() => useSession.getState().reset({ phase: "signedOut" })}
+        testID="refused-sign-out"
+      />
       <View style={{ alignItems: "center", gap: 4 }}>
         <DecisionTag id="OD-01" />
         <Text variant="caption" center>
@@ -66,8 +74,12 @@ export function SignedOutScreen() {
       <Banner tone="amber" title={`Reason: ${REASON[signedOut?.reason ?? "unknown"]}`}>
         If this wasn’t you, change your password after signing in.
       </Banner>
-      <Button label="Sign in again" icon={LogIn} onPress={() => (useSession.getState().set({ signedOut: null }), router.replace("/sign-in"))} testID="sign-in-again" />
+      <Button
+        label="Sign in again"
+        icon={LogIn}
+        onPress={() => (useSession.getState().set({ signedOut: null }), router.replace("/sign-in"))}
+        testID="sign-in-again"
+      />
     </AuthScaffold>
   );
 }
-

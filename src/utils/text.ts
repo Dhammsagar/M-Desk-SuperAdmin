@@ -13,7 +13,11 @@ export function maskPhone(phone: string): string {
 }
 
 /** "PERMISSION_GRANTED" → "Permission granted". */
-export const humanize = (s: string) => s.replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
+export const humanize = (s: string) =>
+  s
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/^./, (c) => c.toUpperCase());
 
 export const ROLE_LABEL: Record<string, string> = {
   SUPER_ADMIN: "Super Admin",

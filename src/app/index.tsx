@@ -18,7 +18,7 @@ export default function Splash() {
           <Emblem size={64} light />
         </View>
         <Text style={styles.word}>M-DESK</Text>
-        <Text style={styles.sub}>S U P E R   A D M I N</Text>
+        <Text style={styles.sub}>SUPER ADMIN</Text>
       </View>
       <Text style={[styles.foot, { bottom: insets.bottom + 24 }]}>Manikstu Agro Private Limited · v{Constants.expoConfig?.version ?? "1.0.0"}</Text>
     </View>
@@ -30,6 +30,6 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
   tile: { width: 96, height: 96, borderRadius: 24, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   word: { color: "#FFFFFF", fontFamily: fonts.extrabold, fontSize: 30, letterSpacing: 1 },
-  sub: { color: "rgba(255,255,255,0.75)", fontFamily: fonts.semibold, fontSize: 11 },
+  sub: { color: "rgba(255,255,255,0.75)", fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 4 },
   foot: { position: "absolute", left: 0, right: 0, textAlign: "center", color: "rgba(255,255,255,0.6)", fontSize: 11, fontFamily: fonts.regular },
 });

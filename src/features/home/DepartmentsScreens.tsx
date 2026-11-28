@@ -72,12 +72,24 @@ export function DepartmentsScreen() {
 
   return (
     <Screen>
-      <AppBar title="Departments" subtitle={dash.data ? `${dash.data.departments.length} departments · ${formatCount(members)} members` : undefined} back right={<IconButton icon={Search} label="Search departments" onPress={() => setSearching((s) => !s)} />} />
+      <AppBar
+        title="Departments"
+        subtitle={dash.data ? `${dash.data.departments.length} departments · ${formatCount(members)} members` : undefined}
+        back
+        right={<IconButton icon={Search} label="Search departments" onPress={() => setSearching((s) => !s)} />}
+      />
       <Body refreshing={dash.isRefetching} onRefresh={() => void dash.refetch()}>
         {searching ? <SearchField value={q} onChangeText={setQ} placeholder="Search departments" autoFocus /> : null}
         {workspaces.length > 0 && !q ? (
           <Card padded={false}>
-            <ListRow title="Your workspaces" subtitle={`${workspaces.length} department modules`} left={<IconTile icon={ExternalLink} />} onPress={() => router.push("/workspaces")} last testID="open-workspaces" />
+            <ListRow
+              title="Your workspaces"
+              subtitle={`${workspaces.length} department modules`}
+              left={<IconTile icon={ExternalLink} />}
+              onPress={() => router.push("/workspaces")}
+              last
+              testID="open-workspaces"
+            />
           </Card>
         ) : null}
         {dash.isLoading ? (
@@ -139,7 +151,11 @@ export function DepartmentDetailScreen() {
     return (
       <Screen>
         <AppBar title="Department" back />
-        {dash.isError ? <ErrorState message={errorMessage(dash.error)} onRetry={() => void dash.refetch()} /> : <EmptyState tone="grey" icon={Building2} title="Department not found" />}
+        {dash.isError ? (
+          <ErrorState message={errorMessage(dash.error)} onRetry={() => void dash.refetch()} />
+        ) : (
+          <EmptyState tone="grey" icon={Building2} title="Department not found" />
+        )}
       </Screen>
     );
 
@@ -147,7 +163,16 @@ export function DepartmentDetailScreen() {
     <Screen>
       <AppBar title={dept.name} subtitle={`Department ${dept.number}`} back />
       <Body refreshing={dash.isRefetching || dir.isRefetching} onRefresh={() => (void dash.refetch(), void dir.refetch())}>
-        <View style={{ flexDirection: "row", gap: spacing.md, alignItems: "center", backgroundColor: tint(dept.accentColor, 0.12), borderRadius: radius.lg, padding: spacing.lg }}>
+        <View
+          style={{
+            flexDirection: "row",
+            gap: spacing.md,
+            alignItems: "center",
+            backgroundColor: tint(dept.accentColor, 0.12),
+            borderRadius: radius.lg,
+            padding: spacing.lg,
+          }}
+        >
           <NumberTile n={dept.number} color={dept.accentColor} />
           <View style={{ flex: 1 }}>
             <Text variant="heading">{dept.name}</Text>
@@ -163,11 +188,31 @@ export function DepartmentDetailScreen() {
           {workspace ? (
             <Button label="Open workspace" icon={ExternalLink} onPress={() => openWeb(`/departments/${dept.slug}`)} style={{ flex: 1 }} compact />
           ) : (
-            <Button label="Documents" icon={FileText} onPress={() => router.push({ pathname: "/documents", params: { departmentId: dept.id } })} style={{ flex: 1 }} compact />
+            <Button
+              label="Documents"
+              icon={FileText}
+              onPress={() => router.push({ pathname: "/documents", params: { departmentId: dept.id } })}
+              style={{ flex: 1 }}
+              compact
+            />
           )}
-          <Button label="Manage members" icon={Users} variant="secondary" onPress={() => router.push({ pathname: "/users", params: { dept: dept.id } })} style={{ flex: 1 }} compact />
+          <Button
+            label="Manage members"
+            icon={Users}
+            variant="secondary"
+            onPress={() => router.push({ pathname: "/users", params: { dept: dept.id } })}
+            style={{ flex: 1 }}
+            compact
+          />
         </View>
-        <SectionHeader title="Members" right={<Text variant="captionStrong" color={colors.primary700}>{members.length}</Text>} />
+        <SectionHeader
+          title="Members"
+          right={
+            <Text variant="captionStrong" color={colors.primary700}>
+              {members.length}
+            </Text>
+          }
+        />
         {dir.isLoading ? (
           <SkeletonList rows={3} />
         ) : members.length === 0 ? (
@@ -175,7 +220,15 @@ export function DepartmentDetailScreen() {
         ) : (
           <Card padded={false}>
             {members.map((m, i) => (
-              <ListRow key={m.id} title={m.name} subtitle={m.email} left={<Avatar name={m.name} size={36} />} right={<Pill label={roleLabel(m.role)} palette={pill.grey} />} onPress={() => router.push(`/users/${m.id}`)} last={i === members.length - 1} />
+              <ListRow
+                key={m.id}
+                title={m.name}
+                subtitle={m.email}
+                left={<Avatar name={m.name} size={36} />}
+                right={<Pill label={roleLabel(m.role)} palette={pill.grey} />}
+                onPress={() => router.push(`/users/${m.id}`)}
+                last={i === members.length - 1}
+              />
             ))}
           </Card>
         )}
@@ -207,11 +260,23 @@ export function WorkspacesScreen() {
           {workspaces.map((m, i) => {
             const slug = MODULE_SLUG[m];
             const w = slug ? WORKSPACE_SLUGS[slug] : undefined;
-            return <ListRow key={m} title={w?.label ?? m} subtitle={w?.opens} left={<IconTile icon={Building2} />} onPress={() => slug && openWeb(`/departments/${slug}`)} last={i === workspaces.length - 1} testID={`workspace-${m}`} />;
+            return (
+              <ListRow
+                key={m}
+                title={w?.label ?? m}
+                subtitle={w?.opens}
+                left={<IconTile icon={Building2} />}
+                onPress={() => slug && openWeb(`/departments/${slug}`)}
+                last={i === workspaces.length - 1}
+                testID={`workspace-${m}`}
+              />
+            );
           })}
         </Card>
         <Button label="Or open My Desk →" variant="ghost" onPress={() => openWeb("/my")} />
-        <Banner tone="grey">Workspace screens are designed in their own specs (HR mobile, Finance, Infrastructure). This app links to them and doesn’t repeat them.</Banner>
+        <Banner tone="grey">
+          Workspace screens are designed in their own specs (HR mobile, Finance, Infrastructure). This app links to them and doesn’t repeat them.
+        </Banner>
       </Body>
     </Screen>
   );

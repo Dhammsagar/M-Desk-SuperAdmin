@@ -15,14 +15,27 @@ const RANGES: { value: Range; label: string }[] = [
 ];
 
 const STATUS_ORDER = ["PUBLISHED", "APPROVED", "IN_REVIEW", "DRAFT", "CHANGES_REQUESTED", "REVISED", "ARCHIVED"];
-const LABEL: Record<string, string> = { PUBLISHED: "Published", APPROVED: "Approved", IN_REVIEW: "In Review", DRAFT: "Draft", CHANGES_REQUESTED: "Changes requested", REVISED: "Revised", ARCHIVED: "Archived" };
+const LABEL: Record<string, string> = {
+  PUBLISHED: "Published",
+  APPROVED: "Approved",
+  IN_REVIEW: "In Review",
+  DRAFT: "Draft",
+  CHANGES_REQUESTED: "Changes requested",
+  REVISED: "Revised",
+  ARCHIVED: "Archived",
+};
 
 /** B-03: growth (documents · users), document status donut, approval flow. Live; refreshes every minute. */
 export function AnalyticsCards({ compact }: { compact?: boolean }) {
   const [range, setRange] = useState<Range>("30d");
   const q = useQuery({ queryKey: qk.analytics(range), queryFn: () => dashboardApi.analytics(range), refetchInterval: 60_000 });
 
-  if (q.isError) return <Card><ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} /></Card>;
+  if (q.isError)
+    return (
+      <Card>
+        <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />
+      </Card>
+    );
   const a = q.data;
   const status = (a?.status ?? [])
     .map((s) => ({ key: s.name, value: s.value }))
@@ -39,7 +52,10 @@ export function AnalyticsCards({ compact }: { compact?: boolean }) {
             Growth
           </Text>
           <Text variant="captionStrong" color={colors.primary700}>
-            Documents · <Text variant="captionStrong" color="#B7862C">Users</Text>
+            Documents ·{" "}
+            <Text variant="captionStrong" color="#B7862C">
+              Users
+            </Text>
           </Text>
         </View>
         {a ? (
@@ -59,7 +75,12 @@ export function AnalyticsCards({ compact }: { compact?: boolean }) {
       <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.lg }}>
         {a ? (
           <>
-            <Donut centerValue={formatCount(total)} centerLabel="docs" slices={status.map((s) => ({ name: LABEL[s.key] ?? s.key, value: s.value, color: DOC_STATUS_COLORS[s.key] ?? colors.subtle }))} testID="status-donut" />
+            <Donut
+              centerValue={formatCount(total)}
+              centerLabel="docs"
+              slices={status.map((s) => ({ name: LABEL[s.key] ?? s.key, value: s.value, color: DOC_STATUS_COLORS[s.key] ?? colors.subtle }))}
+              testID="status-donut"
+            />
             <View style={{ flex: 1 }}>
               <Legend items={status.map((s) => ({ name: LABEL[s.key] ?? s.key, value: s.value, color: DOC_STATUS_COLORS[s.key] ?? colors.subtle }))} />
             </View>
@@ -74,7 +95,10 @@ export function AnalyticsCards({ compact }: { compact?: boolean }) {
             Approval flow
           </Text>
           <Text variant="captionStrong" color={colors.primary700}>
-            Submitted · <Text variant="captionStrong" color="#B7862C">Approved</Text>
+            Submitted ·{" "}
+            <Text variant="captionStrong" color="#B7862C">
+              Approved
+            </Text>
           </Text>
         </View>
         {a ? (

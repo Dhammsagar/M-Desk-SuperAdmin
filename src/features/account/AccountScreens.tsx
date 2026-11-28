@@ -6,7 +6,26 @@ import * as LocalAuthentication from "expo-local-authentication";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Check, Fingerprint, Info, KeyRound, Lock, LogOut } from "lucide-react-native";
 import { API_BASE_URL, devicesApi, errorMessage, qk, toApiError } from "@/api";
-import { AppBar, Avatar, Banner, Body, BottomSheet, Button, Card, DecisionTag, IconTile, ListRow, OptionSheet, PasswordField, Pill, PinnedBottomAction, Screen, SectionHeader, Text, toast } from "@/components";
+import {
+  AppBar,
+  Avatar,
+  Banner,
+  Body,
+  BottomSheet,
+  Button,
+  Card,
+  DecisionTag,
+  IconTile,
+  ListRow,
+  OptionSheet,
+  PasswordField,
+  Pill,
+  PinnedBottomAction,
+  Screen,
+  SectionHeader,
+  Text,
+  toast,
+} from "@/components";
 import { changeOwnPassword, signOut } from "@/features/auth/controller";
 import { PasswordRules } from "@/features/auth/PasswordRules";
 import { currentPushToken, registerForPush } from "@/features/push/push";
@@ -45,18 +64,46 @@ export function AccountScreen() {
 
         <SectionHeader title="Security" caps />
         <Card padded={false}>
-          <ListRow title="Change password" subtitle="Your other devices are signed out" left={<IconTile icon={KeyRound} />} onPress={() => router.push("/account/password")} testID="account-password" />
+          <ListRow
+            title="Change password"
+            subtitle="Your other devices are signed out"
+            left={<IconTile icon={KeyRound} />}
+            onPress={() => router.push("/account/password")}
+            testID="account-password"
+          />
           <ListRow
             title="App lock"
             subtitle={lock.enabled ? `Fingerprint · ${timeoutLabel}` : "Off"}
             left={<IconTile icon={Fingerprint} />}
-            right={<Switch value={lock.enabled} onValueChange={(v) => void setAppLock({ enabled: v })} trackColor={{ true: colors.primary500, false: colors.borderStrong }} thumbColor="#FFFFFF" accessibilityLabel="App lock" testID="app-lock-switch" />}
+            right={
+              <Switch
+                value={lock.enabled}
+                onValueChange={(v) => void setAppLock({ enabled: v })}
+                trackColor={{ true: colors.primary500, false: colors.borderStrong }}
+                thumbColor="#FFFFFF"
+                accessibilityLabel="App lock"
+                testID="app-lock-switch"
+              />
+            }
             chevron={false}
             last={!lock.enabled}
           />
-          {lock.enabled ? <ListRow title="Lock after" subtitle={APP_LOCK_TIMEOUTS.find((t) => t.ms === lock.timeoutMs)?.label} left={<IconTile icon={Lock} />} onPress={() => setSheet("timeout")} last testID="lock-timeout" /> : null}
+          {lock.enabled ? (
+            <ListRow
+              title="Lock after"
+              subtitle={APP_LOCK_TIMEOUTS.find((t) => t.ms === lock.timeoutMs)?.label}
+              left={<IconTile icon={Lock} />}
+              onPress={() => setSheet("timeout")}
+              last
+              testID="lock-timeout"
+            />
+          ) : null}
         </Card>
-        {lock.enabled && noLock ? <Banner tone="amber" title="This phone has no screen lock.">Set a fingerprint or PIN in the phone’s settings; until then the app can’t lock itself.</Banner> : null}
+        {lock.enabled && noLock ? (
+          <Banner tone="amber" title="This phone has no screen lock.">
+            Set a fingerprint or PIN in the phone’s settings; until then the app can’t lock itself.
+          </Banner>
+        ) : null}
         {!lock.enabled ? (
           <Banner tone="amber">
             <View style={{ gap: 4 }}>
@@ -70,8 +117,20 @@ export function AccountScreen() {
 
         <SectionHeader title="This phone" caps />
         <Card padded={false}>
-          <ListRow title="Notifications" subtitle="Critical alerts always on" left={<IconTile icon={Bell} />} onPress={() => router.push("/account/notifications")} testID="account-notifications" />
-          <ListRow title="About M-DESK Admin" subtitle={`Version ${Constants.expoConfig?.version ?? "1.0.0"}`} left={<IconTile icon={Info} />} onPress={() => setSheet("about")} last />
+          <ListRow
+            title="Notifications"
+            subtitle="Critical alerts always on"
+            left={<IconTile icon={Bell} />}
+            onPress={() => router.push("/account/notifications")}
+            testID="account-notifications"
+          />
+          <ListRow
+            title="About M-DESK Admin"
+            subtitle={`Version ${Constants.expoConfig?.version ?? "1.0.0"}`}
+            left={<IconTile icon={Info} />}
+            onPress={() => setSheet("about")}
+            last
+          />
         </Card>
         <Button label="Sign out" icon={LogOut} variant="destructive" onPress={() => setSheet("signout")} testID="sign-out" />
         <Text variant="caption" center>
@@ -137,15 +196,34 @@ export function ChangePasswordScreen() {
     <Screen>
       <AppBar title="Change password" back />
       <Body>
-        {err ? <Banner tone="red" testID="change-error">{err}</Banner> : null}
+        {err ? (
+          <Banner tone="red" testID="change-error">
+            {err}
+          </Banner>
+        ) : null}
         <PasswordField label="Current password" icon={Lock} value={current} onChangeText={setCurrent} testID="current" />
         <PasswordField label="New password" icon={Lock} value={pw} onChangeText={setPw} testID="new" />
-        <PasswordField label="Confirm new password" icon={Lock} value={confirm} onChangeText={setConfirm} error={confirm && confirm !== pw ? "Passwords do not match" : null} testID="confirm" />
+        <PasswordField
+          label="Confirm new password"
+          icon={Lock}
+          value={confirm}
+          onChangeText={setConfirm}
+          error={confirm && confirm !== pw ? "Passwords do not match" : null}
+          testID="confirm"
+        />
         <PasswordRules rules={rules} />
         <Banner tone="grey">Your other devices will be signed out.</Banner>
       </Body>
       <PinnedBottomAction>
-        <Button label="Change password" icon={Check} disabled={!ready} loading={m.isPending} onPress={() => m.mutate()} style={{ flex: 1 }} testID="change-password" />
+        <Button
+          label="Change password"
+          icon={Check}
+          disabled={!ready}
+          loading={m.isPending}
+          onPress={() => m.mutate()}
+          style={{ flex: 1 }}
+          testID="change-password"
+        />
       </PinnedBottomAction>
     </Screen>
   );
@@ -216,7 +294,16 @@ export function NotificationsSettingsScreen() {
                 testID={`topic-${t.key}`}
                 title={`${t.label}${locked ? " 🔒" : ""}`}
                 subtitle={t.caption || undefined}
-                right={<Switch value={locked || topics.has(t.key)} disabled={locked || !ready || m.isPending} onValueChange={(v) => toggle(t.key, v)} trackColor={{ true: colors.primary500, false: colors.borderStrong }} thumbColor="#FFFFFF" accessibilityLabel={t.label} />}
+                right={
+                  <Switch
+                    value={locked || topics.has(t.key)}
+                    disabled={locked || !ready || m.isPending}
+                    onValueChange={(v) => toggle(t.key, v)}
+                    trackColor={{ true: colors.primary500, false: colors.borderStrong }}
+                    thumbColor="#FFFFFF"
+                    accessibilityLabel={t.label}
+                  />
+                }
                 chevron={false}
                 last={i === TOPICS.length - 1}
               />

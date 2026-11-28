@@ -45,7 +45,23 @@ const KIND: Record<string, string> = {
   "image/webp": "WebP",
 };
 export const fileKind = (mime: string) => KIND[mime] ?? "File";
-const EXT: Record<string, string> = { PDF: "pdf", Word: "docx", Excel: "xlsx", PowerPoint: "pptx", CSV: "csv", Text: "txt", PNG: "png", JPEG: "jpg", WebP: "webp" };
-export const fileName = (title: string, mime: string) => `${title.replace(/[^\w\- ]+/g, "").trim().slice(0, 60) || "document"}.${EXT[fileKind(mime)] ?? "bin"}`;
+const EXT: Record<string, string> = {
+  PDF: "pdf",
+  Word: "docx",
+  Excel: "xlsx",
+  PowerPoint: "pptx",
+  CSV: "csv",
+  Text: "txt",
+  PNG: "png",
+  JPEG: "jpg",
+  WebP: "webp",
+};
+export const fileName = (title: string, mime: string) =>
+  `${
+    title
+      .replace(/[^\w\- ]+/g, "")
+      .trim()
+      .slice(0, 60) || "document"
+  }.${EXT[fileKind(mime)] ?? "bin"}`;
 export const isImage = (mime: string) => mime.startsWith("image/");
 export const isText = (mime: string) => mime === "text/plain" || mime === "text/csv";

@@ -9,7 +9,16 @@ type IconType = typeof House;
 
 function TabIcon({ Icon, focused }: { Icon: IconType; focused: boolean }) {
   return (
-    <View style={{ width: 52, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: focused ? colors.primary50 : "transparent" }}>
+    <View
+      style={{
+        width: 52,
+        height: 30,
+        borderRadius: 15,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: focused ? colors.primary50 : "transparent",
+      }}
+    >
       <Icon size={21} color={focused ? colors.primary900 : colors.muted} strokeWidth={focused ? 2.3 : 1.9} />
     </View>
   );
@@ -26,7 +35,13 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary900,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
-        tabBarStyle: { height: 62 + insets.bottom, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 8), backgroundColor: colors.surface, borderTopColor: colors.border },
+        tabBarStyle: {
+          height: 62 + insets.bottom,
+          paddingTop: 6,
+          paddingBottom: Math.max(insets.bottom, 8),
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+        },
         tabBarBadgeStyle: { backgroundColor: colors.critical, fontFamily: fonts.bold, fontSize: 10 },
       }}
     >

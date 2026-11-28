@@ -4,11 +4,33 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ListChecks, RotateCcw, X } from "lucide-react-native";
 import { errorMessage, qk, toApiError, workflowsApi } from "@/api";
-import { AppBar, AuditedNote, Banner, Body, BottomSheet, Button, Card, EmptyState, ErrorState, KeyValue, PinnedBottomAction, SampleTag, Screen, SectionHeader, SkeletonList, StatusPill, Text, TextField, Timeline, toast, type TimelineItem } from "@/components";
+import {
+  AppBar,
+  AuditedNote,
+  Banner,
+  Body,
+  BottomSheet,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  KeyValue,
+  PinnedBottomAction,
+  SampleTag,
+  Screen,
+  SectionHeader,
+  SkeletonList,
+  StatusPill,
+  Text,
+  TextField,
+  Timeline,
+  toast,
+  type TimelineItem,
+} from "@/components";
 import { confirmIdentity } from "@/features/auth/controller";
 import type { WfAct, WfInstance } from "@/types/api";
 import { useSession } from "@/store/session";
-import { colors, spacing } from "@/theme";
+import { colors } from "@/theme";
 import { formatINR, formatISTDate, formatISTDateTime, formatISTDay } from "@/utils/format";
 import { roleLabel } from "@/utils/text";
 import { decisionCommentError, needsBiometric, resolveStep, shortRef } from "./rules";
@@ -44,7 +66,11 @@ export function trail(i: WfInstance, depts: { name: string; slug: string }[], me
       const label = `${roleLabel(r.role)} · ${name(r.dept)}`;
       if (idx === i.currentStep) {
         const since = i.approvals.at(-1)?.decidedAt ?? i.createdAt;
-        items.push({ title: `Waiting on ${label}`, caption: `${meId && r.role === "SUPER_ADMIN" ? "you · " : ""}since ${formatISTDay(since)}${i.dueAt ? ` · due ${formatISTDay(i.dueAt)}` : ""}`, state: "current" });
+        items.push({
+          title: `Waiting on ${label}`,
+          caption: `${meId && r.role === "SUPER_ADMIN" ? "you · " : ""}since ${formatISTDay(since)}${i.dueAt ? ` · due ${formatISTDay(i.dueAt)}` : ""}`,
+          state: "current",
+        });
       } else items.push({ title: label, caption: s.name, state: "todo" });
     });
   }
@@ -85,7 +111,12 @@ export default function RequestScreen() {
     return (
       <Screen>
         <AppBar title="Request" back />
-        <EmptyState tone="grey" icon={ListChecks} title="Request not available" message="It's no longer open for you, or you can't see it. (Requests open from your queues and your own requests.)" />
+        <EmptyState
+          tone="grey"
+          icon={ListChecks}
+          title="Request not available"
+          message="It's no longer open for you, or you can't see it. (Requests open from your queues and your own requests.)"
+        />
       </Screen>
     );
 
@@ -107,9 +138,7 @@ export default function RequestScreen() {
         <Text variant="title">
           {i.definition.name.split(" →")[0]} · {i.title}
         </Text>
-        <Text variant="caption">
-          Raised by {mine ? "you" : i.requester.name}
-        </Text>
+        <Text variant="caption">Raised by {mine ? "you" : i.requester.name}</Text>
         <Card>
           <KeyValue label="Raised by" value={mine ? "You" : i.requester.name} />
           {money ? (
@@ -124,12 +153,22 @@ export default function RequestScreen() {
           ) : null}
           {i.status === "IN_PROGRESS" ? <KeyValue label="Waiting on" value={waitingOn(i, depts)} /> : null}
           <KeyValue label="Raised" value={formatISTDate(i.createdAt)} />
-          <KeyValue label={`Due (SLA ${i.definition.slaDays} working day${i.definition.slaDays === 1 ? "" : "s"})`} value={i.dueAt ? formatISTDate(i.dueAt) : "—"} last />
+          <KeyValue
+            label={`Due (SLA ${i.definition.slaDays} working day${i.definition.slaDays === 1 ? "" : "s"})`}
+            value={i.dueAt ? formatISTDate(i.dueAt) : "—"}
+            last
+          />
         </Card>
 
-        {mine && i.status === "IN_PROGRESS" ? <Banner tone="info" testID="own-request">{`You raised this request, so you can’t approve it. It waits on ${waitingOn(i, depts)}.`}</Banner> : null}
-        {!mine && i.status === "IN_PROGRESS" && decisions.length === 0 ? <Banner tone="grey" testID="not-your-step">{`This step waits on ${waitingOn(i, depts)}. You can follow it here.`}</Banner> : null}
-        {i.relatedType === "Document" && i.relatedId ? <Button label="Open the document" variant="ghost" onPress={() => router.push(`/documents/${i.relatedId}`)} /> : null}
+        {mine && i.status === "IN_PROGRESS" ? (
+          <Banner tone="info" testID="own-request">{`You raised this request, so you can’t approve it. It waits on ${waitingOn(i, depts)}.`}</Banner>
+        ) : null}
+        {!mine && i.status === "IN_PROGRESS" && decisions.length === 0 ? (
+          <Banner tone="grey" testID="not-your-step">{`This step waits on ${waitingOn(i, depts)}. You can follow it here.`}</Banner>
+        ) : null}
+        {i.relatedType === "Document" && i.relatedId ? (
+          <Button label="Open the document" variant="ghost" onPress={() => router.push(`/documents/${i.relatedId}`)} />
+        ) : null}
 
         <SectionHeader title="Decision trail" />
         <Card>
@@ -145,11 +184,21 @@ export default function RequestScreen() {
 
       {decisions.length || row.actions.length ? (
         <PinnedBottomAction>
-          {decisions.includes("RETURNED") ? <Button label="Return" variant="secondary" onPress={() => setAct("RETURNED")} style={{ flex: 1 }} compact testID="act-return" /> : null}
-          {decisions.includes("REJECTED") ? <Button label="Reject" variant="destructive" onPress={() => setAct("REJECTED")} style={{ flex: 1 }} compact testID="act-reject" /> : null}
-          {decisions.includes("APPROVED") ? <Button label="Approve" icon={Check} onPress={() => setAct("APPROVED")} style={{ flex: 1 }} compact testID="act-approve" /> : null}
-          {!decisions.length && row.actions.includes("RESUBMITTED") ? <Button label="Resubmit" icon={RotateCcw} onPress={() => setAct("RESUBMITTED")} style={{ flex: 1 }} testID="act-resubmit" /> : null}
-          {!decisions.length && row.actions.includes("CANCELLED") ? <Button label="Cancel request" icon={X} variant="destructive" onPress={() => setAct("CANCELLED")} style={{ flex: 1 }} testID="act-cancel" /> : null}
+          {decisions.includes("RETURNED") ? (
+            <Button label="Return" variant="secondary" onPress={() => setAct("RETURNED")} style={{ flex: 1 }} compact testID="act-return" />
+          ) : null}
+          {decisions.includes("REJECTED") ? (
+            <Button label="Reject" variant="destructive" onPress={() => setAct("REJECTED")} style={{ flex: 1 }} compact testID="act-reject" />
+          ) : null}
+          {decisions.includes("APPROVED") ? (
+            <Button label="Approve" icon={Check} onPress={() => setAct("APPROVED")} style={{ flex: 1 }} compact testID="act-approve" />
+          ) : null}
+          {!decisions.length && row.actions.includes("RESUBMITTED") ? (
+            <Button label="Resubmit" icon={RotateCcw} onPress={() => setAct("RESUBMITTED")} style={{ flex: 1 }} testID="act-resubmit" />
+          ) : null}
+          {!decisions.length && row.actions.includes("CANCELLED") ? (
+            <Button label="Cancel request" icon={X} variant="destructive" onPress={() => setAct("CANCELLED")} style={{ flex: 1 }} testID="act-cancel" />
+          ) : null}
         </PinnedBottomAction>
       ) : null}
 
@@ -160,7 +209,17 @@ export default function RequestScreen() {
         onClose={() => setAct(null)}
         onDone={(a) => {
           setAct(null);
-          toast.success(a === "APPROVED" ? "Approved" : a === "REJECTED" ? "Rejected" : a === "RETURNED" ? "Returned to the requester" : a === "CANCELLED" ? "Request cancelled" : "Resubmitted");
+          toast.success(
+            a === "APPROVED"
+              ? "Approved"
+              : a === "REJECTED"
+                ? "Rejected"
+                : a === "RETURNED"
+                  ? "Returned to the requester"
+                  : a === "CANCELLED"
+                    ? "Request cancelled"
+                    : "Resubmitted",
+          );
           void qc.invalidateQueries({ queryKey: ["workflows"] });
           void qc.invalidateQueries({ queryKey: ["reports"] });
           if (a !== "RESUBMITTED") router.back();
@@ -178,7 +237,8 @@ function DecisionSheet({ act, instance, onClose, onDone }: { act: WfAct | null; 
   const err = decisionCommentError(comment);
   const m = useMutation({
     mutationFn: async () => {
-      if (needsBiometric(act!, instance.amount) && !(await confirmIdentity("Confirm to approve this amount"))) throw new Error("Not confirmed. Nothing was sent.");
+      if (needsBiometric(act!, instance.amount) && !(await confirmIdentity("Confirm to approve this amount")))
+        throw new Error("Not confirmed. Nothing was sent.");
       return workflowsApi.act(instance.id, act!, comment.trim());
     },
     onSuccess: () => onDone(act!),
@@ -199,15 +259,36 @@ function DecisionSheet({ act, instance, onClose, onDone }: { act: WfAct | null; 
         <View style={{ flex: 1, gap: 8 }}>
           <View style={{ flexDirection: "row", gap: 10 }}>
             <Button label="Cancel" variant="secondary" onPress={onClose} style={{ flex: 1 }} disabled={m.isPending} />
-            <Button label={s.button} variant={act === "REJECTED" || act === "CANCELLED" ? "destructiveSolid" : "primary"} onPress={() => (setTouched(true), !err && m.mutate())} disabled={!!err} loading={m.isPending} style={{ flex: 1 }} testID="confirm-decision" />
+            <Button
+              label={s.button}
+              variant={act === "REJECTED" || act === "CANCELLED" ? "destructiveSolid" : "primary"}
+              onPress={() => (setTouched(true), !err && m.mutate())}
+              disabled={!!err}
+              loading={m.isPending}
+              style={{ flex: 1 }}
+              testID="confirm-decision"
+            />
           </View>
           <AuditedNote />
         </View>
       }
     >
-      {m.isError ? <Banner tone="red" testID="decision-error">{toApiError(m.error).status === 409 ? `${errorMessage(m.error)} The request was reloaded.` : errorMessage(m.error)}</Banner> : null}
+      {m.isError ? (
+        <Banner tone="red" testID="decision-error">
+          {toApiError(m.error).status === 409 ? `${errorMessage(m.error)} The request was reloaded.` : errorMessage(m.error)}
+        </Banner>
+      ) : null}
       {act === "APPROVED" && instance.amount !== null ? <Text>Approving {formatINR(instance.amount)}.</Text> : null}
-      <TextField label="Comment" required multiline value={comment} onChangeText={setComment} onBlur={() => setTouched(true)} error={touched || comment.length > 0 ? err : null} testID="decision-comment" />
+      <TextField
+        label="Comment"
+        required
+        multiline
+        value={comment}
+        onChangeText={setComment}
+        onBlur={() => setTouched(true)}
+        error={touched || comment.length > 0 ? err : null}
+        testID="decision-comment"
+      />
     </BottomSheet>
   );
 }

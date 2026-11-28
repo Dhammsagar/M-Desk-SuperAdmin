@@ -32,8 +32,25 @@ export default function SignInScreen() {
 
 function KeepSignedIn({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 40 }} testID="keep-signed-in">
-      <View style={{ width: 20, height: 20, borderRadius: 4, borderWidth: 1.5, borderColor: value ? colors.primary500 : colors.borderStrong, backgroundColor: value ? colors.primary500 : colors.surface, alignItems: "center", justifyContent: "center" }}>
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: value }}
+      onPress={() => onChange(!value)}
+      style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 40 }}
+      testID="keep-signed-in"
+    >
+      <View
+        style={{
+          width: 20,
+          height: 20,
+          borderRadius: 4,
+          borderWidth: 1.5,
+          borderColor: value ? colors.primary500 : colors.borderStrong,
+          backgroundColor: value ? colors.primary500 : colors.surface,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         {value ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
       </View>
       <Text variant="caption" color={colors.ink2}>
@@ -98,7 +115,16 @@ function PasswordForm({ initialEmail }: { initialEmail: string }) {
         testID="email"
         error={error && !error.throttled ? " " : null}
       />
-      <PasswordField ref={pwRef} label="Password" icon={Lock} value={password} onChangeText={setPassword} returnKeyType="go" onSubmitEditing={submit} testID="password" />
+      <PasswordField
+        ref={pwRef}
+        label="Password"
+        icon={Lock}
+        value={password}
+        onChangeText={setPassword}
+        returnKeyType="go"
+        onSubmitEditing={submit}
+        testID="password"
+      />
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <KeepSignedIn value={keep} onChange={setKeep} />
         <LinkText label="Forgot password?" onPress={() => router.push({ pathname: "/forgot-password", params: { email: email.trim() } })} />
@@ -157,13 +183,35 @@ function OtpForm() {
 
   return (
     <>
-      {error ? <Banner tone="red" testID="otp-error">{error}</Banner> : null}
+      {error ? (
+        <Banner tone="red" testID="otp-error">
+          {error}
+        </Banner>
+      ) : null}
       <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-end" }}>
-        <View style={{ height: 48, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, justifyContent: "center" }}>
+        <View
+          style={{
+            height: 48,
+            paddingHorizontal: 12,
+            borderRadius: radius.md,
+            borderWidth: 1,
+            borderColor: colors.borderStrong,
+            backgroundColor: colors.surface,
+            justifyContent: "center",
+          }}
+        >
           <Text variant="bodyStrong">IN +91</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <TextField label="Mobile number" value={phone} onChangeText={(t) => setPhone(t.replace(/[^\d ]/g, "").slice(0, 11))} keyboardType="phone-pad" autoComplete="tel" placeholder="94370 12345" testID="phone" />
+          <TextField
+            label="Mobile number"
+            value={phone}
+            onChangeText={(t) => setPhone(t.replace(/[^\d ]/g, "").slice(0, 11))}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            placeholder="94370 12345"
+            testID="phone"
+          />
         </View>
       </View>
       {sent ? (

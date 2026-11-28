@@ -43,7 +43,11 @@ export default function ViewerScreen() {
             icon={l4 ? Lock : FileText}
             tone={l4 ? "red" : "grey"}
             title={`${fileKind(v.mimeType)} preview isn't available in the app yet`}
-            message={l4 ? "Confidential (L4) files are never saved to this phone, so this one can't be handed to another app. Open it on the web." : "Open it with another app on this phone. The file is removed from the app's cache afterwards."}
+            message={
+              l4
+                ? "Confidential (L4) files are never saved to this phone, so this one can't be handed to another app. Open it on the web."
+                : "Open it with another app on this phone. The file is removed from the app's cache afterwards."
+            }
             action={!l4 ? <Button label="Open with…" icon={Download} onPress={() => openVersion(doc, v, "download")} /> : undefined}
           />
         </View>

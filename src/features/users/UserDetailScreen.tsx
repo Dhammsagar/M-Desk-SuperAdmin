@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, Building2, KeyRound, Mail, Pencil, Plus, ShieldCheck, Trash2, TriangleAlert, UserCog, UserRound, X } from "lucide-react-native";
+import { Ban, Building2, KeyRound, Mail, Plus, ShieldCheck, Trash2, TriangleAlert, UserCog, UserRound, X } from "lucide-react-native";
 import { errorMessage, qk, toApiError, usersApi } from "@/api";
 import {
   AppBar,
@@ -139,13 +139,28 @@ export default function UserDetailScreen() {
               <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.info, marginRight: 10 }} />
               <Text style={{ flex: 1 }}>{m.departmentName}</Text>
               {canEdit ? (
-                <Pressable onPress={() => setSheet({ removeMembership: { id: m.id, departmentName: m.departmentName } })} hitSlop={12} accessibilityLabel={`Remove from ${m.departmentName}`} testID={`remove-membership-${m.id}`}>
+                <Pressable
+                  onPress={() => setSheet({ removeMembership: { id: m.id, departmentName: m.departmentName } })}
+                  hitSlop={12}
+                  accessibilityLabel={`Remove from ${m.departmentName}`}
+                  testID={`remove-membership-${m.id}`}
+                >
                   <X size={18} color={colors.muted} />
                 </Pressable>
               ) : null}
             </View>
           ))}
-          {canEdit ? <Button label="Add to department" icon={Plus} variant="ghost" compact onPress={() => setSheet("dept")} style={{ alignSelf: "flex-start", marginTop: 4 }} testID="add-to-department" /> : null}
+          {canEdit ? (
+            <Button
+              label="Add to department"
+              icon={Plus}
+              variant="ghost"
+              compact
+              onPress={() => setSheet("dept")}
+              style={{ alignSelf: "flex-start", marginTop: 4 }}
+              testID="add-to-department"
+            />
+          ) : null}
         </Card>
 
         {/* E-06 / E-16 Permissions */}
@@ -162,7 +177,10 @@ export default function UserDetailScreen() {
             <>
               {grants.length === 0 ? <Text variant="caption">No extra permissions. Department membership gives department-level access (L2).</Text> : null}
               {grants.map((g) => (
-                <View key={g.id} style={{ flexDirection: "row", alignItems: "center", minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 8 }}>
+                <View
+                  key={g.id}
+                  style={{ flexDirection: "row", alignItems: "center", minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 8 }}
+                >
                   <View style={{ flex: 1 }}>
                     <Text variant="bodyStrong">
                       {actionLabel(g.action)} <Text variant="caption">· {g.departmentName}</Text>
@@ -179,7 +197,16 @@ export default function UserDetailScreen() {
                   ) : null}
                 </View>
               ))}
-              {canEdit && !self ? <Button label="Grant permission" icon={KeyRound} variant="secondary" onPress={() => router.push({ pathname: "/users/grant", params: { userId: user.id } })} style={{ marginTop: 8 }} testID="grant-permission" /> : null}
+              {canEdit && !self ? (
+                <Button
+                  label="Grant permission"
+                  icon={KeyRound}
+                  variant="secondary"
+                  onPress={() => router.push({ pathname: "/users/grant", params: { userId: user.id } })}
+                  style={{ marginTop: 8 }}
+                  testID="grant-permission"
+                />
+              ) : null}
             </>
           )}
         </Card>
@@ -213,7 +240,14 @@ export default function UserDetailScreen() {
       </Body>
 
       <NameSheet key={`n-${sheet}`} visible={sheet === "name"} user={user} onClose={close} onDone={() => changed("Profile saved")} />
-      <RoleSheet key={`r-${sheet}`} visible={sheet === "role"} user={user} roles={d.roles} onClose={close} onDone={(r) => changed(`Role changed to ${roleLabel(r)}`)} />
+      <RoleSheet
+        key={`r-${sheet}`}
+        visible={sheet === "role"}
+        user={user}
+        roles={d.roles}
+        onClose={close}
+        onDone={(r) => changed(`Role changed to ${roleLabel(r)}`)}
+      />
       <DepartmentSheet key={`d-${sheet}`} visible={sheet === "dept"} user={user} dir={d} onClose={close} onDone={(n) => changed(`Added to ${n}`)} />
       <AccountSheets sheet={sheet} user={user} onClose={close} setSheet={setSheet} onDone={changed} />
       <RevokeSheet grant={revoke ? { ...revoke, userName: user.name } : null} onClose={() => setRevoke(null)} />
@@ -247,7 +281,22 @@ function NameSheet({ visible, user, onClose, onDone }: { visible: boolean; user:
   const m = useSheetMutation((n: string) => usersApi.update({ userId: user.id, name: n }), onDone);
   const valid = name.trim().length > 0 && name.trim().length <= 120;
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Edit profile" subtitle={user.email} footer={<Button label="Save" onPress={() => m.mutate(name.trim())} disabled={!valid || name.trim() === user.name} loading={m.isPending} style={{ flex: 1 }} testID="save-name" />}>
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      title="Edit profile"
+      subtitle={user.email}
+      footer={
+        <Button
+          label="Save"
+          onPress={() => m.mutate(name.trim())}
+          disabled={!valid || name.trim() === user.name}
+          loading={m.isPending}
+          style={{ flex: 1 }}
+          testID="save-name"
+        />
+      }
+    >
       {m.isError ? <Banner tone="red">{errorMessage(m.error)}</Banner> : null}
       <TextField label="Full name" required value={name} onChangeText={setName} error={valid ? null : "Name is required"} />
       <Text variant="caption">The email can’t be changed here. Departments and role have their own controls.</Text>
@@ -256,7 +305,19 @@ function NameSheet({ visible, user, onClose, onDone }: { visible: boolean; user:
 }
 
 /** E-07: roles with descriptions, most access first. HR & Administration brings HR access with it (server). */
-function RoleSheet({ visible, user, roles, onClose, onDone }: { visible: boolean; user: User; roles: string[]; onClose: () => void; onDone: (r: string) => void }) {
+function RoleSheet({
+  visible,
+  user,
+  roles,
+  onClose,
+  onDone,
+}: {
+  visible: boolean;
+  user: User;
+  roles: string[];
+  onClose: () => void;
+  onDone: (r: string) => void;
+}) {
   const m = useSheetMutation((r: string) => usersApi.update({ userId: user.id, roleName: r }), onDone);
   const order = ROLE_INFO.map((r) => r.role);
   const options = roles
@@ -265,32 +326,111 @@ function RoleSheet({ visible, user, roles, onClose, onDone }: { visible: boolean
     .map((r) => ({ value: r, label: roleLabel(r), description: roleDescription(r) }));
   return (
     <>
-      <OptionSheet visible={visible && !m.isError} onClose={onClose} title="Change role" subtitle={user.name} options={options} value={user.role} onSelect={(r) => r !== user.role && m.mutate(r)} confirmLabel={(o) => (m.isPending ? "Saving…" : o ? `Save role · ${o.label}` : "Save role")} />
-      <ConfirmSheet visible={visible && m.isError} onClose={() => (m.reset(), onClose())} onConfirm={() => m.reset()} title="Role not changed" message={errorMessage(m.error)} confirmLabel="Try again" tone="primary" audited={false} />
+      <OptionSheet
+        visible={visible && !m.isError}
+        onClose={onClose}
+        title="Change role"
+        subtitle={user.name}
+        options={options}
+        value={user.role}
+        onSelect={(r) => r !== user.role && m.mutate(r)}
+        confirmLabel={(o) => (m.isPending ? "Saving…" : o ? `Save role · ${o.label}` : "Save role")}
+      />
+      <ConfirmSheet
+        visible={visible && m.isError}
+        onClose={() => (m.reset(), onClose())}
+        onConfirm={() => m.reset()}
+        title="Role not changed"
+        message={errorMessage(m.error)}
+        confirmLabel="Try again"
+        tone="primary"
+        audited={false}
+      />
     </>
   );
 }
 
 /** E-08: departments the user isn't in yet. Membership alone gives department-level access (L2). */
-function DepartmentSheet({ visible, user, dir, onClose, onDone }: { visible: boolean; user: User; dir: Directory; onClose: () => void; onDone: (name: string) => void }) {
+function DepartmentSheet({
+  visible,
+  user,
+  dir,
+  onClose,
+  onDone,
+}: {
+  visible: boolean;
+  user: User;
+  dir: Directory;
+  onClose: () => void;
+  onDone: (name: string) => void;
+}) {
   const member = new Set(user.memberships.map((m) => m.departmentId));
-  const options = dir.departments.filter((x) => !member.has(x.id)).map((x) => ({ value: x.id, label: x.name, left: <Text variant="captionStrong" style={{ width: 22 }}>{x.number}</Text> }));
-  const m = useSheetMutation((deptId: string) => usersApi.addMembership(user.id, deptId), (deptId) => onDone(dir.departments.find((x) => x.id === deptId)?.name ?? "department"));
+  const options = dir.departments
+    .filter((x) => !member.has(x.id))
+    .map((x) => ({
+      value: x.id,
+      label: x.name,
+      left: (
+        <Text variant="captionStrong" style={{ width: 22 }}>
+          {x.number}
+        </Text>
+      ),
+    }));
+  const m = useSheetMutation(
+    (deptId: string) => usersApi.addMembership(user.id, deptId),
+    (deptId) => onDone(dir.departments.find((x) => x.id === deptId)?.name ?? "department"),
+  );
   return (
     <>
-      <OptionSheet visible={visible && !m.isError} onClose={onClose} title="Add to department" subtitle={user.name} searchable options={options} onSelect={(v) => m.mutate(v)} confirmLabel={(o) => (m.isPending ? "Adding…" : o ? `Add to ${o.label}` : "Choose a department")} />
-      <ConfirmSheet visible={visible && m.isError} onClose={() => (m.reset(), onClose())} onConfirm={() => m.reset()} title="Not added" message={errorMessage(m.error)} confirmLabel="Try again" tone="primary" audited={false} />
+      <OptionSheet
+        visible={visible && !m.isError}
+        onClose={onClose}
+        title="Add to department"
+        subtitle={user.name}
+        searchable
+        options={options}
+        onSelect={(v) => m.mutate(v)}
+        confirmLabel={(o) => (m.isPending ? "Adding…" : o ? `Add to ${o.label}` : "Choose a department")}
+      />
+      <ConfirmSheet
+        visible={visible && m.isError}
+        onClose={() => (m.reset(), onClose())}
+        onConfirm={() => m.reset()}
+        title="Not added"
+        message={errorMessage(m.error)}
+        confirmLabel="Try again"
+        tone="primary"
+        audited={false}
+      />
     </>
   );
 }
 
 /** E-14 disable / enable, E-15 delete (refused with history → Disable instead), remove membership. */
-function AccountSheets({ sheet, user, onClose, setSheet, onDone }: { sheet: Sheet; user: User; onClose: () => void; setSheet: (s: Sheet) => void; onDone: (msg: string) => void }) {
+function AccountSheets({
+  sheet,
+  user,
+  onClose,
+  setSheet,
+  onDone,
+}: {
+  sheet: Sheet;
+  user: User;
+  onClose: () => void;
+  setSheet: (s: Sheet) => void;
+  onDone: (msg: string) => void;
+}) {
   const bio = async (reason: string) => {
     if (!(await confirmIdentity(reason))) throw new Error("Not confirmed. Nothing was changed.");
   };
-  const disable = useMutation({ mutationFn: async () => (await bio("Confirm to disable this account"), usersApi.update({ userId: user.id, status: "DISABLED" })), onSuccess: () => onDone(`${user.name} is disabled and signed out everywhere`) });
-  const enable = useMutation({ mutationFn: () => usersApi.update({ userId: user.id, status: "ACTIVE" }), onSuccess: () => onDone(`${user.name} can sign in again`) });
+  const disable = useMutation({
+    mutationFn: async () => (await bio("Confirm to disable this account"), usersApi.update({ userId: user.id, status: "DISABLED" })),
+    onSuccess: () => onDone(`${user.name} is disabled and signed out everywhere`),
+  });
+  const enable = useMutation({
+    mutationFn: () => usersApi.update({ userId: user.id, status: "ACTIVE" }),
+    onSuccess: () => onDone(`${user.name} can sign in again`),
+  });
   const del = useMutation({
     mutationFn: async () => (await bio("Confirm to delete this user"), usersApi.remove(user.id)),
     onSuccess: () => {
@@ -302,7 +442,10 @@ function AccountSheets({ sheet, user, onClose, setSheet, onDone }: { sheet: Shee
     },
   });
   const membership = typeof sheet === "object" && sheet ? sheet.removeMembership : null;
-  const removeM = useMutation({ mutationFn: () => usersApi.removeMembership(membership!.id), onSuccess: () => onDone(`Removed from ${membership!.departmentName}`) });
+  const removeM = useMutation({
+    mutationFn: () => usersApi.removeMembership(membership!.id),
+    onSuccess: () => onDone(`Removed from ${membership!.departmentName}`),
+  });
 
   return (
     <>
@@ -315,7 +458,8 @@ function AccountSheets({ sheet, user, onClose, setSheet, onDone }: { sheet: Shee
         title="Disable account?"
         message={
           <Text>
-            <Text variant="bodyStrong">{user.name}</Text> is signed out everywhere and can’t sign in until the account is enabled again. Their records and permissions stay as they are.
+            <Text variant="bodyStrong">{user.name}</Text> is signed out everywhere and can’t sign in until the account is enabled again. Their records and
+            permissions stay as they are.
           </Text>
         }
         confirmLabel="Disable account"
@@ -323,7 +467,18 @@ function AccountSheets({ sheet, user, onClose, setSheet, onDone }: { sheet: Shee
         error={disable.isError ? errorMessage(disable.error) : null}
         testID="disable-sheet"
       />
-      <ConfirmSheet visible={sheet === "enable"} onClose={() => (enable.reset(), onClose())} onConfirm={() => enable.mutate()} icon={UserCog} tone="primary" title="Enable account?" message={`${user.name} can sign in again with their existing password.`} confirmLabel="Enable account" loading={enable.isPending} error={enable.isError ? errorMessage(enable.error) : null} />
+      <ConfirmSheet
+        visible={sheet === "enable"}
+        onClose={() => (enable.reset(), onClose())}
+        onConfirm={() => enable.mutate()}
+        icon={UserCog}
+        tone="primary"
+        title="Enable account?"
+        message={`${user.name} can sign in again with their existing password.`}
+        confirmLabel="Enable account"
+        loading={enable.isPending}
+        error={enable.isError ? errorMessage(enable.error) : null}
+      />
       <ConfirmSheet
         visible={sheet === "delete"}
         onClose={() => (del.reset(), onClose())}
@@ -332,7 +487,8 @@ function AccountSheets({ sheet, user, onClose, setSheet, onDone }: { sheet: Shee
         title="Delete user?"
         message={
           <Text>
-            <Text variant="bodyStrong">{user.name}</Text> is removed permanently. Delete is only for accounts added by mistake; an account with any history can’t be deleted.
+            <Text variant="bodyStrong">{user.name}</Text> is removed permanently. Delete is only for accounts added by mistake; an account with any history
+            can’t be deleted.
           </Text>
         }
         confirmLabel="Delete user"
@@ -349,7 +505,8 @@ function AccountSheets({ sheet, user, onClose, setSheet, onDone }: { sheet: Shee
         title="This user can’t be deleted"
         message={
           <Text>
-            <Text variant="bodyStrong">{user.name}</Text> has history in M-DESK (documents, tasks, grants or audit entries). Delete is only for accounts added by mistake. Disable it instead so the records stay intact.
+            <Text variant="bodyStrong">{user.name}</Text> has history in M-DESK (documents, tasks, grants or audit entries). Delete is only for accounts added
+            by mistake. Disable it instead so the records stay intact.
           </Text>
         }
         cancelLabel="Close"

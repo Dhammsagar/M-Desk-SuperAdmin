@@ -4,7 +4,24 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Check, KeyRound, Lock } from "lucide-react-native";
 import { errorMessage, qk, usersApi } from "@/api";
-import { AppBar, Avatar, Banner, Body, Button, Chip, DecisionTag, ErrorState, OptionSheet, PinnedBottomAction, Screen, SelectField, SkeletonList, Text, TextField, toast } from "@/components";
+import {
+  AppBar,
+  Avatar,
+  Banner,
+  Body,
+  Button,
+  Chip,
+  DecisionTag,
+  ErrorState,
+  OptionSheet,
+  PinnedBottomAction,
+  Screen,
+  SelectField,
+  SkeletonList,
+  Text,
+  TextField,
+  toast,
+} from "@/components";
 import type { Action } from "@/types/api";
 import { colors, fonts, radius, spacing } from "@/theme";
 import { formatISTDate, istDayKey } from "@/utils/format";
@@ -82,21 +99,39 @@ export default function GrantScreen() {
 
   return (
     <Screen>
-      <AppBar title="Grant permission" subtitle={step === 1 ? (user ? `For ${user.name}` : "Choose a person") : `${actionLabel(draft.action ?? "")} · ${dept?.name ?? ""}`} close={() => router.back()} back={step === 2 ? () => setStep(1) : undefined} />
+      <AppBar
+        title="Grant permission"
+        subtitle={step === 1 ? (user ? `For ${user.name}` : "Choose a person") : `${actionLabel(draft.action ?? "")} · ${dept?.name ?? ""}`}
+        close={() => router.back()}
+        back={step === 2 ? () => setStep(1) : undefined}
+      />
       <Body>
         {step === 1 ? (
           <>
-            {!params.userId ? <SelectField label="Person" required value={user ? `${user.name} · ${roleLabel(user.role)}` : null} onPress={() => setPicker("user")} /> : null}
+            {!params.userId ? (
+              <SelectField label="Person" required value={user ? `${user.name} · ${roleLabel(user.role)}` : null} onPress={() => setPicker("user")} />
+            ) : null}
             <SelectField label="Department" required value={dept?.name} onPress={() => setPicker("dept")} error={touched ? errors.departmentId : null} />
             <Text variant="captionStrong" color={colors.ink2}>
               Permission <Text style={{ color: colors.danger }}>*</Text>
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
               {ACTION_INFO.map((a) => (
-                <ActionCard key={a.action} label={a.label} description={a.description} on={draft.action === a.action} wide={a.action === "ALL"} onPress={() => set({ action: a.action })} />
+                <ActionCard
+                  key={a.action}
+                  label={a.label}
+                  description={a.description}
+                  on={draft.action === a.action}
+                  wide={a.action === "ALL"}
+                  onPress={() => set({ action: a.action })}
+                />
               ))}
             </View>
-            {touched && errors.action ? <Text variant="caption" color={colors.danger}>{errors.action}</Text> : null}
+            {touched && errors.action ? (
+              <Text variant="caption" color={colors.danger}>
+                {errors.action}
+              </Text>
+            ) : null}
           </>
         ) : (
           <>
@@ -106,9 +141,28 @@ export default function GrantScreen() {
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: draft.namedL4 }}
                 testID="l4-tick"
-                style={{ flexDirection: "row", gap: 10, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.dangerBorder, backgroundColor: colors.dangerBg }}
+                style={{
+                  flexDirection: "row",
+                  gap: 10,
+                  padding: spacing.md,
+                  borderRadius: radius.md,
+                  borderWidth: 1,
+                  borderColor: colors.dangerBorder,
+                  backgroundColor: colors.dangerBg,
+                }}
               >
-                <View style={{ width: 20, height: 20, borderRadius: 4, borderWidth: 2, borderColor: colors.dangerDark, backgroundColor: draft.namedL4 ? colors.dangerDark : "transparent", alignItems: "center", justifyContent: "center" }}>
+                <View
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: 4,
+                    borderWidth: 2,
+                    borderColor: colors.dangerDark,
+                    backgroundColor: draft.namedL4 ? colors.dangerDark : "transparent",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
                   {draft.namedL4 ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
                 </View>
                 <View style={{ flex: 1 }}>
@@ -121,8 +175,20 @@ export default function GrantScreen() {
                 </View>
               </Pressable>
             ) : null}
-            {m.isError ? <Banner tone="red" testID="grant-error">{errorMessage(m.error)}</Banner> : null}
-            <TextField label="Reason" required value={draft.reason} onChangeText={(t) => set({ reason: t })} error={touched ? errors.reason : null} placeholder="e.g. Monthly MIS pack for the board" testID="grant-reason" />
+            {m.isError ? (
+              <Banner tone="red" testID="grant-error">
+                {errorMessage(m.error)}
+              </Banner>
+            ) : null}
+            <TextField
+              label="Reason"
+              required
+              value={draft.reason}
+              onChangeText={(t) => set({ reason: t })}
+              error={touched ? errors.reason : null}
+              placeholder="e.g. Monthly MIS pack for the board"
+              testID="grant-reason"
+            />
             <Text variant="captionStrong" color={colors.ink2}>
               Expires (optional)
             </Text>
@@ -137,7 +203,11 @@ export default function GrantScreen() {
               onChangeText={(t) => set({ expiresOn: t.trim() || null })}
               placeholder={`${today.slice(0, 4)}-12-31`}
               keyboardType="numbers-and-punctuation"
-              helper={draft.expiresOn && !errors.expiresOn ? `Works until the end of ${formatISTDate(`${draft.expiresOn}T12:00:00+05:30`)}; stops the day after.` : undefined}
+              helper={
+                draft.expiresOn && !errors.expiresOn
+                  ? `Works until the end of ${formatISTDate(`${draft.expiresOn}T12:00:00+05:30`)}; stops the day after.`
+                  : undefined
+              }
               error={errors.expiresOn ?? null}
               testID="grant-expiry"
             />
@@ -154,9 +224,23 @@ export default function GrantScreen() {
       </Body>
       <PinnedBottomAction>
         {step === 1 ? (
-          <Button label="Continue" icon={ArrowRight} onPress={() => (setTouched(true), userId && !errors.departmentId && !errors.action && (setTouched(false), setStep(2)))} disabled={!userId} style={{ flex: 1 }} testID="grant-continue" />
+          <Button
+            label="Continue"
+            icon={ArrowRight}
+            onPress={() => (setTouched(true), userId && !errors.departmentId && !errors.action && (setTouched(false), setStep(2)))}
+            disabled={!userId}
+            style={{ flex: 1 }}
+            testID="grant-continue"
+          />
         ) : (
-          <Button label="Grant permission" icon={KeyRound} onPress={() => (setTouched(true), Object.keys(errors).length === 0 && m.mutate())} loading={m.isPending} style={{ flex: 1 }} testID="grant-submit" />
+          <Button
+            label="Grant permission"
+            icon={KeyRound}
+            onPress={() => (setTouched(true), Object.keys(errors).length === 0 && m.mutate())}
+            loading={m.isPending}
+            style={{ flex: 1 }}
+            testID="grant-submit"
+          />
         )}
       </PinnedBottomAction>
       <OptionSheet
@@ -165,10 +249,20 @@ export default function GrantScreen() {
         title="Grant to"
         searchable
         value={userId}
-        options={d.users.filter((u) => u.status === "ACTIVE" && u.role !== "SUPER_ADMIN" && u.id !== d.currentUserId).map((u) => ({ value: u.id, label: u.name, description: `${roleLabel(u.role)} · ${u.email}`, left: <Avatar name={u.name} size={32} /> }))}
+        options={d.users
+          .filter((u) => u.status === "ACTIVE" && u.role !== "SUPER_ADMIN" && u.id !== d.currentUserId)
+          .map((u) => ({ value: u.id, label: u.name, description: `${roleLabel(u.role)} · ${u.email}`, left: <Avatar name={u.name} size={32} /> }))}
         onSelect={(v) => (setUserId(v), setPicker(null))}
       />
-      <OptionSheet visible={picker === "dept"} onClose={() => setPicker(null)} title="Department" searchable value={draft.departmentId} options={d.departments.map((x) => ({ value: x.id, label: `${x.number} · ${x.name}` }))} onSelect={(v) => (set({ departmentId: v }), setPicker(null))} />
+      <OptionSheet
+        visible={picker === "dept"}
+        onClose={() => setPicker(null)}
+        title="Department"
+        searchable
+        value={draft.departmentId}
+        options={d.departments.map((x) => ({ value: x.id, label: `${x.number} · ${x.name}` }))}
+        onSelect={(v) => (set({ departmentId: v }), setPicker(null))}
+      />
     </Screen>
   );
 }
@@ -180,9 +274,31 @@ function ActionCard({ label, description, on, wide, onPress }: { label: string; 
       accessibilityRole="radio"
       accessibilityState={{ checked: on }}
       testID={`action-${label.replace(/\s+/g, "-").toLowerCase()}`}
-      style={{ flexBasis: wide ? "100%" : "47%", flexGrow: 1, minHeight: 64, borderRadius: radius.md, borderWidth: 1, borderColor: on ? colors.primary500 : colors.border, backgroundColor: on ? colors.primary50 : colors.surface, padding: spacing.md, flexDirection: "row", gap: 8 }}
+      style={{
+        flexBasis: wide ? "100%" : "47%",
+        flexGrow: 1,
+        minHeight: 64,
+        borderRadius: radius.md,
+        borderWidth: 1,
+        borderColor: on ? colors.primary500 : colors.border,
+        backgroundColor: on ? colors.primary50 : colors.surface,
+        padding: spacing.md,
+        flexDirection: "row",
+        gap: 8,
+      }}
     >
-      <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: on ? colors.primary500 : colors.borderStrong, alignItems: "center", justifyContent: "center", marginTop: 2 }}>
+      <View
+        style={{
+          width: 18,
+          height: 18,
+          borderRadius: 9,
+          borderWidth: 2,
+          borderColor: on ? colors.primary500 : colors.borderStrong,
+          alignItems: "center",
+          justifyContent: "center",
+          marginTop: 2,
+        }}
+      >
         {on ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary500 }} /> : null}
       </View>
       <View style={{ flex: 1 }}>

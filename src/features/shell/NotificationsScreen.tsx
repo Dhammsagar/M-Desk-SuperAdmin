@@ -76,7 +76,9 @@ export default function NotificationsScreen() {
           keyExtractor={(r) => r.id}
           contentContainerStyle={{ padding: spacing.lg, gap: 0 }}
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={colors.primary500} />}
-          ListEmptyComponent={<EmptyState tone="grey" icon={Bell} title="No notifications" message="New alerts, approvals and document changes show up here." />}
+          ListEmptyComponent={
+            <EmptyState tone="grey" icon={Bell} title="No notifications" message="New alerts, approvals and document changes show up here." />
+          }
           renderItem={({ item, index }) => {
             const kind = notificationKind(item.link);
             return (
@@ -85,7 +87,15 @@ export default function NotificationsScreen() {
                 accessibilityRole="button"
                 testID={`notification-${item.id}`}
                 style={({ pressed }) => [
-                  { flexDirection: "row", gap: 12, padding: spacing.md, backgroundColor: item.readAt ? colors.surface : "#F6FBF8", borderColor: colors.border, borderWidth: 1, borderTopWidth: index === 0 ? 1 : 0 },
+                  {
+                    flexDirection: "row",
+                    gap: 12,
+                    padding: spacing.md,
+                    backgroundColor: item.readAt ? colors.surface : "#F6FBF8",
+                    borderColor: colors.border,
+                    borderWidth: 1,
+                    borderTopWidth: index === 0 ? 1 : 0,
+                  },
                   index === 0 && { borderTopLeftRadius: 14, borderTopRightRadius: 14 },
                   index === rows.length - 1 && { borderBottomLeftRadius: 14, borderBottomRightRadius: 14 },
                   pressed && { opacity: 0.85 },

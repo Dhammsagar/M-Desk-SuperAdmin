@@ -25,7 +25,14 @@ beforeEach(() => useSession.getState().reset({ phase: "signedOut" }));
 
 describe("A-02 / A-04 sign in", () => {
   it("shows one generic message for a wrong password and clears the field", async () => {
-    server.use(mswHttp.post(`${BASE}/auth/login`, () => HttpResponse.json({ code: "FORBIDDEN", detail: "Invalid email or password", error: { code: "FORBIDDEN", message: "Invalid email or password" } }, { status: 403 })));
+    server.use(
+      mswHttp.post(`${BASE}/auth/login`, () =>
+        HttpResponse.json(
+          { code: "FORBIDDEN", detail: "Invalid email or password", error: { code: "FORBIDDEN", message: "Invalid email or password" } },
+          { status: 403 },
+        ),
+      ),
+    );
     await render(<SignInScreen />);
     await fireEvent.changeText(screen.getByTestId("email"), "sanjay.mohapatra@manikstu.local");
     await fireEvent.changeText(screen.getByTestId("password"), "wrongpass1");
@@ -80,7 +87,17 @@ describe("A-07 set a new password", () => {
 describe("Confirm sheets (E-13 … E-15 pattern)", () => {
   it("names the person and effect, and shows a server refusal in red inside the sheet", async () => {
     const onConfirm = jest.fn();
-    await render(<ConfirmSheet visible onClose={jest.fn()} onConfirm={onConfirm} title="Revoke permission?" message="Priyanka Jena loses View on Finance & Accounts straight away." confirmLabel="Revoke" error="Only the grantor or Super Admin can revoke this grant" />);
+    await render(
+      <ConfirmSheet
+        visible
+        onClose={jest.fn()}
+        onConfirm={onConfirm}
+        title="Revoke permission?"
+        message="Priyanka Jena loses View on Finance & Accounts straight away."
+        confirmLabel="Revoke"
+        error="Only the grantor or Super Admin can revoke this grant"
+      />,
+    );
     expect(screen.getByText("Revoke permission?")).toBeTruthy();
     expect(screen.getByText(/Priyanka Jena loses View/)).toBeTruthy();
     expect(screen.getByTestId("sheet-error")).toBeTruthy();

@@ -21,14 +21,26 @@ export default function AuditEntryScreen() {
     return (
       <Screen>
         <AppBar title="Audit entry" back />
-        <EmptyState tone="grey" icon={History} title="Open this entry from the list" message="Entries open from the Audit Logs list (there's no single-entry link yet)." />
+        <EmptyState
+          tone="grey"
+          icon={History}
+          title="Open this entry from the list"
+          message="Entries open from the Audit Logs list (there's no single-entry link yet)."
+        />
       </Screen>
     );
   const d = asObj(e.detail);
   const json = prettyDetail(e.detail);
   const alertId = e.targetType === "Alert" ? e.targetId : null;
   const device = typeof d.userAgent === "string" ? d.userAgent : typeof d.device === "string" ? d.device : null;
-  const section = e.targetType === "Session" || e.action.startsWith("PASSWORD_") ? "Login history" : e.outcome !== "SUCCESS" ? "Security" : !e.actorId && !e.actorEmail ? "System events" : "User activity";
+  const section =
+    e.targetType === "Session" || e.action.startsWith("PASSWORD_")
+      ? "Login history"
+      : e.outcome !== "SUCCESS"
+        ? "Security"
+        : !e.actorId && !e.actorEmail
+          ? "System events"
+          : "User activity";
 
   return (
     <Screen>
@@ -53,7 +65,11 @@ export default function AuditEntryScreen() {
         {json ? (
           <>
             <Text variant="overline">ADDITIONAL DETAILS</Text>
-            <ScrollView horizontal style={{ backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border }} contentContainerStyle={{ padding: spacing.md }}>
+            <ScrollView
+              horizontal
+              style={{ backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border }}
+              contentContainerStyle={{ padding: spacing.md }}
+            >
               <Text variant="mono">{json}</Text>
             </ScrollView>
           </>

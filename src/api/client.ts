@@ -94,7 +94,13 @@ export async function get<S extends z.ZodTypeAny>(url: string, schema: S, params
   return unwrap(schema, res.data, url);
 }
 
-export async function send<S extends z.ZodTypeAny>(method: "post" | "put" | "patch" | "delete", url: string, schema: S, body?: unknown, opts?: { skipAuthHandling?: boolean; headers?: Record<string, string> }): Promise<z.infer<S>> {
+export async function send<S extends z.ZodTypeAny>(
+  method: "post" | "put" | "patch" | "delete",
+  url: string,
+  schema: S,
+  body?: unknown,
+  opts?: { skipAuthHandling?: boolean; headers?: Record<string, string> },
+): Promise<z.infer<S>> {
   const res = await http.request({ method, url, data: body, skipAuthHandling: opts?.skipAuthHandling, headers: opts?.headers });
   return unwrap(schema, res.data, url);
 }

@@ -38,7 +38,11 @@ describe("E-11/E-12 grant form", () => {
   });
 
   it("requires department, permission and a reason; checks the end date", () => {
-    expect(grantErrors({ ...base, departmentId: null, action: null, reason: " a " }, true, today)).toMatchObject({ departmentId: expect.any(String), action: expect.any(String), reason: expect.any(String) });
+    expect(grantErrors({ ...base, departmentId: null, action: null, reason: " a " }, true, today)).toMatchObject({
+      departmentId: expect.any(String),
+      action: expect.any(String),
+      reason: expect.any(String),
+    });
     expect(grantErrors({ ...base, expiresOn: "31-12-2026" }, true, today).expiresOn).toMatch(/2026-12-31/);
     expect(grantErrors({ ...base, expiresOn: "2026-11-27" }, true, today).expiresOn).toMatch(/past/);
     expect(grantErrors({ ...base, expiresOn: "2026-11-28" }, true, today)).toEqual({});
@@ -58,8 +62,13 @@ describe("E-11/E-12 grant form", () => {
 });
 
 describe("E-01/E-09 users", () => {
-  const u = (p: Partial<User>): User => ({ id: "1", name: "A", email: "a@x.in", status: "ACTIVE", invitePending: false, createdAt: "", role: "OFFICER", memberships: [], ...p }) as User;
-  const users = [u({ id: "1", name: "Priyanka Jena", memberships: [{ id: "m", departmentId: "tech", departmentName: "Tech" }] }), u({ id: "2", name: "Bijay", invitePending: true, role: "ADMIN" }), u({ id: "3", name: "Tapas", status: "DISABLED" })];
+  const u = (p: Partial<User>): User =>
+    ({ id: "1", name: "A", email: "a@x.in", status: "ACTIVE", invitePending: false, createdAt: "", role: "OFFICER", memberships: [], ...p }) as User;
+  const users = [
+    u({ id: "1", name: "Priyanka Jena", memberships: [{ id: "m", departmentId: "tech", departmentName: "Tech" }] }),
+    u({ id: "2", name: "Bijay", invitePending: true, role: "ADMIN" }),
+    u({ id: "3", name: "Tapas", status: "DISABLED" }),
+  ];
   it("filters by text, status, role and department", () => {
     const f = { q: "", status: "any" as const, role: null, dept: null };
     expect(filterUsers(users, { ...f, q: "PRIY" }).map((x) => x.id)).toEqual(["1"]);
@@ -70,7 +79,11 @@ describe("E-01/E-09 users", () => {
     expect(filterUsers(users, { ...f, dept: "tech" }).map((x) => x.id)).toEqual(["1"]);
   });
   it("add user needs name, valid email and role", () => {
-    expect(addUserErrors({ name: "", email: "x", role: null })).toMatchObject({ name: expect.any(String), email: expect.any(String), role: expect.any(String) });
+    expect(addUserErrors({ name: "", email: "x", role: null })).toMatchObject({
+      name: expect.any(String),
+      email: expect.any(String),
+      role: expect.any(String),
+    });
     expect(addUserErrors({ name: "Bijay Kumar Sahoo", email: "bijay.sahoo@manikstu.local", role: "OFFICER" })).toEqual({});
   });
 });
@@ -92,7 +105,15 @@ describe("F-03 workflow decisions", () => {
     expect(raiseErrors({ key: "purchase_requisition" }, "Laptops", 0).amount).toBeDefined();
     expect(raiseErrors({ key: "purchase_requisition" }, "Laptops", 240000)).toEqual({});
     expect(raiseErrors({ key: "leave_request" }, "24–26 Dec", null)).toEqual({});
-    const step = { name: "DoA", role: "ADMIN", tiers: [{ upTo: 50000, role: "MANAGER" }, { upTo: 500000, role: "ADMIN" }, { upTo: 1e12, role: "SUPER_ADMIN" }] };
+    const step = {
+      name: "DoA",
+      role: "ADMIN",
+      tiers: [
+        { upTo: 50000, role: "MANAGER" },
+        { upTo: 500000, role: "ADMIN" },
+        { upTo: 1e12, role: "SUPER_ADMIN" },
+      ],
+    };
     expect(resolveStep(step, 240000).role).toBe("ADMIN");
     expect(resolveStep(step, 50000).role).toBe("MANAGER");
     expect(resolveStep(step, 9e6).role).toBe("SUPER_ADMIN");

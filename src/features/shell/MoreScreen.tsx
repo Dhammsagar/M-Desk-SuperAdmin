@@ -32,7 +32,13 @@ export default function MoreScreen() {
 
         <SectionHeader title="Services" caps />
         <Card padded={false}>
-          <ListRow title="Documents" subtitle="Register, upload, versions" left={<IconTile icon={FileText} />} onPress={() => router.push("/documents")} testID="more-documents" />
+          <ListRow
+            title="Documents"
+            subtitle="Register, upload, versions"
+            left={<IconTile icon={FileText} />}
+            onPress={() => router.push("/documents")}
+            testID="more-documents"
+          />
           <ListRow
             title="Workflows & Approvals"
             subtitle="Decide, follow and raise requests"
@@ -46,9 +52,28 @@ export default function MoreScreen() {
 
         <SectionHeader title="Oversight & administration" caps />
         <Card padded={false}>
-          <ListRow title="Audit Logs" subtitle="Append-only record" left={<IconTile icon={History} />} onPress={() => router.push("/audit")} testID="more-audit" />
-          <ListRow title="Departments & workspaces" subtitle={`${deptCount} departments`} left={<IconTile icon={Building2} />} onPress={() => router.push("/departments")} testID="more-departments" />
-          <ListRow title="Settings" subtitle="Email & communication" left={<IconTile icon={SlidersHorizontal} />} onPress={() => router.push("/settings")} testID="more-settings" last />
+          <ListRow
+            title="Audit Logs"
+            subtitle="Append-only record"
+            left={<IconTile icon={History} />}
+            onPress={() => router.push("/audit")}
+            testID="more-audit"
+          />
+          <ListRow
+            title="Departments & workspaces"
+            subtitle={`${deptCount} departments`}
+            left={<IconTile icon={Building2} />}
+            onPress={() => router.push("/departments")}
+            testID="more-departments"
+          />
+          <ListRow
+            title="Settings"
+            subtitle="Email & communication"
+            left={<IconTile icon={SlidersHorizontal} />}
+            onPress={() => router.push("/settings")}
+            testID="more-settings"
+            last
+          />
         </Card>
       </Body>
     </Screen>

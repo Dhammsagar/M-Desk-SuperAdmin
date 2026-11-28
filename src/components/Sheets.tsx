@@ -112,10 +112,21 @@ export function ConfirmSheet({
         {title}
       </Text>
       {typeof message === "string" ? <Text>{message}</Text> : message}
-      {error ? <Banner tone="red" testID="sheet-error">{error}</Banner> : null}
+      {error ? (
+        <Banner tone="red" testID="sheet-error">
+          {error}
+        </Banner>
+      ) : null}
       <View style={{ flexDirection: "row", gap: 10 }}>
         <Button label={cancelLabel} variant="secondary" onPress={onClose} style={{ flex: 1 }} />
-        <Button label={confirmLabel} variant={tone === "destructive" ? "destructiveSolid" : "primary"} onPress={onConfirm} loading={loading} style={{ flex: 1 }} testID="confirm-button" />
+        <Button
+          label={confirmLabel}
+          variant={tone === "destructive" ? "destructiveSolid" : "primary"}
+          onPress={onConfirm}
+          loading={loading}
+          style={{ flex: 1 }}
+          testID="confirm-button"
+        />
       </View>
       {audited ? <AuditedNote /> : null}
     </BottomSheet>
@@ -168,7 +179,11 @@ export function OptionSheet<T extends string>({
       onClose={onClose}
       title={title}
       subtitle={subtitle}
-      footer={confirmLabel ? <Button label={confirmLabel(selected)} disabled={!picked} onPress={() => picked && onSelect(picked)} testID="option-confirm" /> : undefined}
+      footer={
+        confirmLabel ? (
+          <Button label={confirmLabel(selected)} disabled={!picked} onPress={() => picked && onSelect(picked)} testID="option-confirm" />
+        ) : undefined
+      }
     >
       {searchable ? <SearchField value={q} onChangeText={setQ} placeholder="Search" /> : null}
       {sectionLabel ? <Text variant="overline">{sectionLabel}</Text> : null}
@@ -193,7 +208,11 @@ export function OptionSheet<T extends string>({
             </Pressable>
           );
         })}
-        {shown.length === 0 ? <Text variant="caption" center style={{ padding: 16 }}>Nothing matches.</Text> : null}
+        {shown.length === 0 ? (
+          <Text variant="caption" center style={{ padding: 16 }}>
+            Nothing matches.
+          </Text>
+        ) : null}
       </View>
     </BottomSheet>
   );
@@ -201,12 +220,29 @@ export function OptionSheet<T extends string>({
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: colors.overlay, justifyContent: "flex-end" },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: radius.xl + 4, borderTopRightRadius: radius.xl + 4, paddingHorizontal: spacing.lg, paddingTop: 8, gap: spacing.md },
+  sheet: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radius.xl + 4,
+    borderTopRightRadius: radius.xl + 4,
+    paddingHorizontal: spacing.lg,
+    paddingTop: 8,
+    gap: spacing.md,
+  },
   handle: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colors.borderStrong, marginBottom: 4 },
   head: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   close: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   footer: { flexDirection: "row", gap: 10, paddingTop: 4 },
   cIcon: { width: 48, height: 48, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
-  opt: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, borderColor: "transparent" },
+  opt: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 52,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
   optOn: { backgroundColor: colors.primary50, borderColor: colors.primary500 },
 });

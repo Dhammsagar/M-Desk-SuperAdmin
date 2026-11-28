@@ -31,7 +31,11 @@ export async function downloadToCache(path: string, params: Record<string, unkno
   try {
     file = await File.downloadFileAsync(url(path, params), dest, { headers: authHeaders(), idempotent: true });
   } catch (e) {
-    throw new ApiError(0, "DOWNLOAD_FAILED", (e as Error)?.message?.includes("401") ? "Your session has ended. Sign in again." : "The file could not be downloaded. Try again.");
+    throw new ApiError(
+      0,
+      "DOWNLOAD_FAILED",
+      (e as Error)?.message?.includes("401") ? "Your session has ended. Sign in again." : "The file could not be downloaded. Try again.",
+    );
   }
   // A problem+json body means the server refused: surface its message, don't share an error page.
   if (file.size < 4096) {

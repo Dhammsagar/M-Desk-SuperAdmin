@@ -1,4 +1,4 @@
-import axios from "axios";
+import { isAxiosError } from "axios";
 
 /** One error shape for the whole app, from the server's RFC 7807 body (API_CONTRACT §1). */
 export class ApiError extends Error {
@@ -19,10 +19,14 @@ type ProblemBody = { code?: string; detail?: string; error?: { code?: string; me
 
 export function toApiError(e: unknown): ApiError {
   if (e instanceof ApiError) return e;
-  if (axios.isAxiosError(e)) {
+  if (isAxiosError(e)) {
     if (!e.response) {
       const timeout = e.code === "ECONNABORTED" || e.code === "ETIMEDOUT";
-      return new ApiError(0, timeout ? "TIMEOUT" : "OFFLINE", timeout ? "The server took too long to answer. Try again." : "Not sent. Try again when you're online.");
+      return new ApiError(
+        0,
+        timeout ? "TIMEOUT" : "OFFLINE",
+        timeout ? "The server took too long to answer. Try again." : "Not sent. Try again when you're online.",
+      );
     }
     const body = (e.response.data ?? {}) as ProblemBody;
     const code = body.code ?? body.error?.code ?? `HTTP_${e.response.status}`;

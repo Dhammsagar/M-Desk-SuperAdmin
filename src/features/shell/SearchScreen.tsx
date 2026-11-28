@@ -5,7 +5,23 @@ import { useQuery } from "@tanstack/react-query";
 import { Building2, Clock, FileText, ListChecks } from "lucide-react-native";
 import { create } from "zustand";
 import { errorMessage, qk, search } from "@/api";
-import { AppBar, Avatar, Card, ConfidentialityChip, EmptyState, ErrorState, IconTile, ListRow, Screen, SearchField, SectionHeader, SkeletonList, StatusPill, TabChips, Text } from "@/components";
+import {
+  AppBar,
+  Avatar,
+  Card,
+  ConfidentialityChip,
+  EmptyState,
+  ErrorState,
+  IconTile,
+  ListRow,
+  Screen,
+  SearchField,
+  SectionHeader,
+  SkeletonList,
+  StatusPill,
+  TabChips,
+  Text,
+} from "@/components";
 import { onWipe } from "@/features/auth/controller";
 import { useSession } from "@/store/session";
 import { colors, spacing } from "@/theme";
@@ -47,7 +63,12 @@ export default function SearchScreen() {
   }, [term, res.isSuccess]);
 
   const d = res.data;
-  const counts = { documents: d?.documents.length ?? 0, users: d?.users.length ?? 0, workflows: d?.workflows.length ?? 0, departments: d?.departments.length ?? 0 };
+  const counts = {
+    documents: d?.documents.length ?? 0,
+    users: d?.users.length ?? 0,
+    workflows: d?.workflows.length ?? 0,
+    departments: d?.departments.length ?? 0,
+  };
   const total = counts.documents + counts.users + counts.workflows + counts.departments;
   const show = (t: Tab) => tab === "all" || tab === t;
 
@@ -79,7 +100,14 @@ export default function SearchScreen() {
               <SectionHeader title="Recent searches" caps />
               <Card padded={false}>
                 {recent.items.map((r, i) => (
-                  <ListRow key={r} title={r} left={<Clock size={16} color={colors.muted} />} onPress={() => setQ(r)} last={i === recent.items.length - 1} chevron={false} />
+                  <ListRow
+                    key={r}
+                    title={r}
+                    left={<Clock size={16} color={colors.muted} />}
+                    onPress={() => setQ(r)}
+                    last={i === recent.items.length - 1}
+                    chevron={false}
+                  />
                 ))}
               </Card>
               <Text variant="caption">Kept on this phone only until the app closes.</Text>
@@ -120,7 +148,15 @@ export default function SearchScreen() {
                 <SectionHeader title="Workflows" caps />
                 <Card padded={false}>
                   {d!.workflows.map((w, i) => (
-                    <ListRow key={w.id} title={`${w.definition.name} · ${w.title}`} subtitle={`Raised by ${w.requester.name}`} left={<IconTile icon={ListChecks} size={36} />} right={<StatusPill status={w.status} />} onPress={() => router.push(`/workflows/${w.id}`)} last={i === counts.workflows - 1} />
+                    <ListRow
+                      key={w.id}
+                      title={`${w.definition.name} · ${w.title}`}
+                      subtitle={`Raised by ${w.requester.name}`}
+                      left={<IconTile icon={ListChecks} size={36} />}
+                      right={<StatusPill status={w.status} />}
+                      onPress={() => router.push(`/workflows/${w.id}`)}
+                      last={i === counts.workflows - 1}
+                    />
                   ))}
                 </Card>
               </>
@@ -130,7 +166,14 @@ export default function SearchScreen() {
                 <SectionHeader title="Users" caps />
                 <Card padded={false}>
                   {d!.users.map((u, i) => (
-                    <ListRow key={u.id} title={u.name} subtitle={`${roleLabel(u.role)} · ${u.email}`} left={<Avatar name={u.name} size={36} />} onPress={() => router.push(`/users/${u.id}`)} last={i === counts.users - 1} />
+                    <ListRow
+                      key={u.id}
+                      title={u.name}
+                      subtitle={`${roleLabel(u.role)} · ${u.email}`}
+                      left={<Avatar name={u.name} size={36} />}
+                      onPress={() => router.push(`/users/${u.id}`)}
+                      last={i === counts.users - 1}
+                    />
                   ))}
                 </Card>
               </>
@@ -140,7 +183,13 @@ export default function SearchScreen() {
                 <SectionHeader title="Departments" caps />
                 <Card padded={false}>
                   {d!.departments.map((dep, i) => (
-                    <ListRow key={dep.id} title={dep.name} left={<IconTile icon={Building2} size={36} />} onPress={() => router.push(`/departments/${dep.id}`)} last={i === counts.departments - 1} />
+                    <ListRow
+                      key={dep.id}
+                      title={dep.name}
+                      left={<IconTile icon={Building2} size={36} />}
+                      onPress={() => router.push(`/departments/${dep.id}`)}
+                      last={i === counts.departments - 1}
+                    />
                   ))}
                 </Card>
               </>

@@ -7,7 +7,10 @@ import { tokenStore } from "../token";
 
 const BASE = "http://api.test/api";
 const problem = (status: number, code: string, detail: string) =>
-  HttpResponse.json({ type: "x", title: "x", status, detail, code, error: { code, message: detail } }, { status, headers: { "Content-Type": "application/problem+json" } });
+  HttpResponse.json(
+    { type: "x", title: "x", status, detail, code, error: { code, message: detail } },
+    { status, headers: { "Content-Type": "application/problem+json" } },
+  );
 
 const server = setupServer();
 const handlers = {

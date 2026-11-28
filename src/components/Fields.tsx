@@ -41,7 +41,11 @@ export const TextField = forwardRef<TextInputRef, TextFieldProps>(function TextF
         ]}
       >
         {Icon ? <Icon size={18} color={colors.muted} /> : null}
-        {prefix ? <Text variant="bodyStrong" color={colors.ink2}>{prefix}</Text> : null}
+        {prefix ? (
+          <Text variant="bodyStrong" color={colors.ink2}>
+            {prefix}
+          </Text>
+        ) : null}
         <TextInput
           ref={ref}
           placeholderTextColor={colors.subtle}
@@ -92,7 +96,13 @@ export const PasswordField = forwardRef<TextInputRef, Omit<TextFieldProps, "secu
       textContentType="none"
       spellCheck={false}
       right={
-        <Pressable accessibilityRole="button" accessibilityLabel={shown ? "Hide password" : "Show password"} onPress={() => setShown((s) => !s)} hitSlop={12} style={styles.eye}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={shown ? "Hide password" : "Show password"}
+          onPress={() => setShown((s) => !s)}
+          hitSlop={12}
+          style={styles.eye}
+        >
           {shown ? <EyeOff size={18} color={colors.muted} /> : <Eye size={18} color={colors.muted} />}
         </Pressable>
       }
@@ -101,7 +111,19 @@ export const PasswordField = forwardRef<TextInputRef, Omit<TextFieldProps, "secu
 });
 
 /** 6-box one-time code. One hidden input drives the boxes so Android SMS auto-fill (one-time-code) works. */
-export function OtpInput({ value, onChange, length = 6, error, testID }: { value: string; onChange: (v: string) => void; length?: number; error?: boolean; testID?: string }) {
+export function OtpInput({
+  value,
+  onChange,
+  length = 6,
+  error,
+  testID,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  length?: number;
+  error?: boolean;
+  testID?: string;
+}) {
   const input = useRef<TextInputRef>(null);
   const [focused, setFocused] = useState(false);
   return (
@@ -109,7 +131,10 @@ export function OtpInput({ value, onChange, length = 6, error, testID }: { value
       {Array.from({ length }).map((_, i) => {
         const active = focused && i === Math.min(value.length, length - 1);
         return (
-          <View key={i} style={[styles.otpBox, { borderColor: error ? colors.dangerBorder : active ? colors.primary500 : colors.borderStrong }, active && styles.focusRing]}>
+          <View
+            key={i}
+            style={[styles.otpBox, { borderColor: error ? colors.dangerBorder : active ? colors.primary500 : colors.borderStrong }, active && styles.focusRing]}
+          >
             <Text style={styles.otpDigit}>{value[i] ?? ""}</Text>
           </View>
         );
@@ -132,7 +157,21 @@ export function OtpInput({ value, onChange, length = 6, error, testID }: { value
   );
 }
 
-export function SearchField({ value, onChangeText, placeholder, right, autoFocus, testID }: { value: string; onChangeText: (t: string) => void; placeholder: string; right?: React.ReactNode; autoFocus?: boolean; testID?: string }) {
+export function SearchField({
+  value,
+  onChangeText,
+  placeholder,
+  right,
+  autoFocus,
+  testID,
+}: {
+  value: string;
+  onChangeText: (t: string) => void;
+  placeholder: string;
+  right?: React.ReactNode;
+  autoFocus?: boolean;
+  testID?: string;
+}) {
   return (
     <View style={[styles.box, styles.search]}>
       <Search size={18} color={colors.muted} />
@@ -160,7 +199,21 @@ export function SearchField({ value, onChangeText, placeholder, right, autoFocus
 }
 
 /** A field that looks like a dropdown and opens a picker (sheet) on tap. */
-export function SelectField({ label, value, placeholder = "Choose", onPress, required, error }: { label?: string; value?: string | null; placeholder?: string; onPress: () => void; required?: boolean; error?: string | null }) {
+export function SelectField({
+  label,
+  value,
+  placeholder = "Choose",
+  onPress,
+  required,
+  error,
+}: {
+  label?: string;
+  value?: string | null;
+  placeholder?: string;
+  onPress: () => void;
+  required?: boolean;
+  error?: string | null;
+}) {
   return (
     <View style={styles.wrap}>
       {label ? (
@@ -169,7 +222,12 @@ export function SelectField({ label, value, placeholder = "Choose", onPress, req
           {required ? <Text style={{ color: colors.danger }}> *</Text> : null}
         </Text>
       ) : null}
-      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.box, { borderColor: error ? colors.dangerBorder : colors.borderStrong }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={onPress}
+        style={[styles.box, { borderColor: error ? colors.dangerBorder : colors.borderStrong }]}
+      >
         <Text style={{ flex: 1 }} color={value ? colors.ink : colors.subtle} numberOfLines={1}>
           {value || placeholder}
         </Text>
@@ -205,7 +263,16 @@ const styles = StyleSheet.create({
   eye: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   search: { borderColor: colors.border },
   otpRow: { flexDirection: "row", gap: 8 },
-  otpBox: { flex: 1, aspectRatio: 0.9, maxWidth: 52, borderWidth: 1, borderRadius: radius.md, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
+  otpBox: {
+    flex: 1,
+    aspectRatio: 0.9,
+    maxWidth: 52,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.surface,
+  },
   otpDigit: { fontFamily: fonts.bold, fontSize: 20, color: colors.ink },
   otpHidden: { position: "absolute", opacity: 0, width: 1, height: 1 },
 });
