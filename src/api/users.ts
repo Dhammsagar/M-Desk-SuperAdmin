@@ -1,11 +1,13 @@
 import { z } from "zod";
-import { directorySchema, anyOk, type Action } from "@/types/api";
+import { directorySchema, userDetailSchema, anyOk, type Action } from "@/types/api";
 import { get, send } from "./client";
 
 export type GrantInput = { userId: string; departmentId: string; action: Action | "ALL"; reason: string; expiresAt?: string; namedL4?: boolean };
 
 export const usersApi = {
   directory: () => get("/users", directorySchema),
+  /** One account with history counts (backend G-11). */
+  detail: (id: string) => get(`/users/${encodeURIComponent(id)}`, userDetailSchema),
   create: (input: { name: string; email: string; roleName: string }) =>
     send("post", "/users", z.looseObject({ id: z.string(), email: z.string(), invitationSent: z.boolean() }), input),
   resendInvite: (userId: string) => send("post", "/users/invitation", anyOk, { userId }),

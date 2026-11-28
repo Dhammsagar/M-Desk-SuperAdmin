@@ -88,8 +88,10 @@ export default function RequestScreen() {
   const me = useSession((s) => s.user);
   const depts = useSession((s) => s.departments);
   const [act, setAct] = useState<WfAct | null>(null);
-  const q = useQuery({ queryKey: qk.desk, queryFn: workflowsApi.desk });
-  const row = q.data ? [...q.data.awaitingMine, ...q.data.startedByMe].find((r) => r.instance.id === id) : undefined;
+  // GET /api/workflows/:id: works from a push, a search result or a cold deep link (404 = not visible).
+  const q = useQuery({ queryKey: qk.workflow(id), queryFn: () => workflowsApi.one(id) });
+  const notVisible = q.isError && toApiError(q.error).status === 404;
+  const row = q.data;
 
   if (q.isLoading)
     return (
@@ -100,7 +102,7 @@ export default function RequestScreen() {
         </Body>
       </Screen>
     );
-  if (q.isError)
+  if (q.isError && !notVisible)
     return (
       <Screen>
         <AppBar title="Request" back />
@@ -111,12 +113,7 @@ export default function RequestScreen() {
     return (
       <Screen>
         <AppBar title="Request" back />
-        <EmptyState
-          tone="grey"
-          icon={ListChecks}
-          title="Request not available"
-          message="It's no longer open for you, or you can't see it. (Requests open from your queues and your own requests.)"
-        />
+        <EmptyState tone="grey" icon={ListChecks} title="Request not available" message="It doesn’t exist, or you can’t see it." />
       </Screen>
     );
 
@@ -243,7 +240,7 @@ function DecisionSheet({ act, instance, onClose, onDone }: { act: WfAct | null; 
     },
     onSuccess: () => onDone(act!),
     onError: (e) => {
-      if (toApiError(e).status === 409) void qc.invalidateQueries({ queryKey: qk.desk });
+      if (toApiError(e).status === 409) void qc.invalidateQueries({ queryKey: ["workflows"] });
     },
   });
   if (!act) return null;

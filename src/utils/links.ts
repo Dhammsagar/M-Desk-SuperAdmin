@@ -33,8 +33,20 @@ export function routeForWebLink(link: string | null | undefined): string | null 
 export function routeForPush(data: PushData | null | undefined): string {
   if (!data) return "/notifications";
   if (data.kind === "alert" && data.id) return `/alerts/${data.id}`;
-  if (data.kind === "approval" && data.id) return `/workflows/${data.id}`;
+  if ((data.kind === "approval" || data.kind === "escalation") && data.id && (data.link ?? "/workflows").startsWith("/workflows"))
+    return `/workflows/${data.id}`;
   return routeForWebLink(data.link) ?? "/notifications";
+}
+
+/** Where a tapped notification goes (B-10): the exact record when the server names it (G-06), else its section. */
+export function routeForNotification(n: { link?: string | null; targetType?: string | null; targetId?: string | null }): string | null {
+  if (n.targetId) {
+    if (n.targetType === "WorkflowInstance") return `/workflows/${n.targetId}`;
+    if (n.targetType === "Alert") return `/alerts/${n.targetId}`;
+    if (n.targetType === "Document") return `/documents/${n.targetId}`;
+    if (n.targetType === "User") return `/users/${n.targetId}`;
+  }
+  return routeForWebLink(n.link);
 }
 
 /** Notification category for the B-10 chips (derived from the link until G-07 adds a type). */

@@ -62,3 +62,16 @@ export function addUserErrors(v: { name: string; email: string; role: string | n
   if (!v.role) e.role = "Choose a role";
   return e;
 }
+
+/** "14 tasks, 3 documents, 212 audit entries" for the E-15 refusal (zero counts left out). */
+export function historyText(h: { documents: number; tasks: number; approvals: number; grants: number; auditEntries: number }): string {
+  const part = (n: number, one: string, many: string) => (n > 0 ? `${n} ${n === 1 ? one : many}` : null);
+  const parts = [
+    part(h.tasks, "task", "tasks"),
+    part(h.documents, "document", "documents"),
+    part(h.approvals, "approval", "approvals"),
+    part(h.grants, "grant", "grants"),
+    part(h.auditEntries, "audit entry", "audit entries"),
+  ].filter(Boolean);
+  return parts.length ? parts.join(", ") : "records";
+}

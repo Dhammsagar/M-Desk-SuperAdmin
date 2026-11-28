@@ -7,7 +7,7 @@ Status:
 - **Done**: built as designed.
 - **Done\***: built, with a limit noted. Each limit traces to a backend gap in [API_CONTRACT.md §7](API_CONTRACT.md#7-gaps) or an open decision.
 
-Summary: **86 / 86 screens built**: 68 Done, 18 Done\* (limits listed). No screen is missing.
+Summary: **86 / 86 screens built**: 73 Done, 13 Done\* (limits listed). No screen is missing.
 
 ## A · Launch & sign-in (12)
 
@@ -35,11 +35,11 @@ Summary: **86 / 86 screens built**: 68 Done, 18 Done\* (limits listed). No scree
 | B-03 | Home · analytics | `(app)/(tabs)/home.tsx` (section), `(app)/analytics.tsx` | Done |
 | B-04 | Home · projects & platforms | `(app)/(tabs)/home.tsx` | Done\*: static content mirrored from the web (G-15) |
 | B-05 | All departments | `(app)/departments/index.tsx` | Done |
-| B-06 | Department detail | `(app)/departments/[id].tsx` | Done\*: "Open approvals" shows "—" (no per-department count from the server, G-23) |
+| B-06 | Department detail | `(app)/departments/[id].tsx` | Done (open approvals from `/api/dashboard`) |
 | B-07 | Your workspaces | `(app)/workspaces.tsx` | Done |
 | B-08 | More · every section | `(app)/(tabs)/more.tsx` | Done |
-| B-09 | Search | `(app)/search.tsx` | Done\*: fans out to documents / users / workflows endpoints until `/api/search` exists (G-05) |
-| B-10 | Notifications | `(app)/notifications.tsx` | Done\*: a tap opens the right section; the exact record needs ids in notification links (G-06) |
+| B-09 | Search | `(app)/search.tsx` | Done (`GET /api/search`) |
+| B-10 | Notifications | `(app)/notifications.tsx` | Done (opens the exact record via `targetType`/`targetId`) |
 | B-11 | Push on the lock screen | `features/push/*` + backend FCM (`M-Desk_be` Step 1) | Done\*: needs `google-services.json` in the app and `FCM_SERVICE_ACCOUNT_JSON` on the server |
 
 ## C · Command Centre (8)
@@ -86,7 +86,7 @@ Summary: **86 / 86 screens built**: 68 Done, 18 Done\* (limits listed). No scree
 | E-12 | Grant · reason, expiry, Confidential | `(app)/users/grant.tsx` (step 2) | Done |
 | E-13 | Revoke permission? | sheet in `(tabs)/users.tsx` and `users/[id].tsx` | Done |
 | E-14 | Disable account? | `(app)/users/[id].tsx` (sheet) | Done |
-| E-15 | Delete refused · has history | `(app)/users/[id].tsx` (sheet) | Done\*: the history counts ("14 tasks, 3 documents…") aren't sent by the server (G-11) |
+| E-15 | Delete refused · has history | `(app)/users/[id].tsx` (sheet) | Done (history counts from `GET /api/users/:id`) |
 | E-16 | Your own account | `(app)/users/[id].tsx` | Done |
 
 ## F · Workflows & Approvals (7)
@@ -94,7 +94,7 @@ Summary: **86 / 86 screens built**: 68 Done, 18 Done\* (limits listed). No scree
 | ID | Screen | Route file | Status |
 |---|---|---|---|
 | F-01 | Awaiting my approval | `(app)/workflows/index.tsx` | Done (split "Waiting on you" vs other open chains, G-08) |
-| F-02 | Request · chain and trail | `(app)/workflows/[id].tsx` | Done\*: opens requests from the app's queues; a cold deep link to any id needs `GET /api/workflows/:id` (G-08) |
+| F-02 | Request · chain and trail | `(app)/workflows/[id].tsx` | Done (`GET /api/workflows/:id`, works from push and deep links) |
 | F-03 | Return · comment required | `(app)/workflows/[id].tsx` (sheet) | Done |
 | F-04 | Your own request | `(app)/workflows/[id].tsx` | Done |
 | F-05 | My requests | `(app)/workflows/index.tsx` (tab) | Done |
@@ -110,7 +110,7 @@ Summary: **86 / 86 screens built**: 68 Done, 18 Done\* (limits listed). No scree
 | G-03 | Document detail | `(app)/documents/[id]/index.tsx`, preview `(app)/documents/[id]/view.tsx` | Done\*: images and text preview in the app; PDF / Office open via the share sheet; L4 PDFs can't be shown on the phone yet |
 | G-04 | Version history | `(app)/documents/[id]/versions.tsx` | Done |
 | G-05 | Upload a document | `(app)/documents/upload.tsx` | Done |
-| G-06 | Upload a new version | `(app)/documents/[id]/new-version.tsx` | Done (Published → Revised done by the app after upload, G-25) |
+| G-06 | Upload a new version | `(app)/documents/[id]/new-version.tsx` | Done (Published → Revised on the server) |
 | G-07 | In review · chain running | `(app)/documents/[id]/index.tsx` | Done |
 | G-08 | Export the register | `(app)/documents/index.tsx` (sheet) | Done\*: CSV only; PDF waits on the server (G-16) |
 
@@ -120,7 +120,7 @@ Summary: **86 / 86 screens built**: 68 Done, 18 Done\* (limits listed). No scree
 |---|---|---|---|
 | H-01 | Audit list | `(app)/audit/index.tsx` | Done |
 | H-02 | Filters | `(app)/audit/index.tsx` (sheet) | Done |
-| H-03 | Entry detail | `(app)/audit/[id].tsx` | Done\*: opens from the list (no single-event endpoint); device shown when the server records it (G-22) |
+| H-03 | Entry detail | `(app)/audit/[id].tsx` | Done\*: opens from the list (no single-event endpoint); device recorded on sign-in rows |
 | H-04 | Export audit report | `(app)/audit/index.tsx` (sheet) | Done (CSV; PDF waits on the server, G-16) |
 
 ## J · System Settings (8)

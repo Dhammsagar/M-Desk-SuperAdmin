@@ -32,7 +32,7 @@ import type { CommandCentre } from "@/types/api";
 import { colors, fonts, radius, spacing } from "@/theme";
 import { formatCount, formatISTDate, formatLakh } from "@/utils/format";
 import { roleLabel } from "@/utils/text";
-import { BAR_COLORS, isStale, kpi, PENDING_GROUPS, PERIODS, periodOf, periodStart, tabOf, type CcPeriodKey, type CcTab } from "./register";
+import { BAR_COLORS, isStale, entryFor, PENDING_GROUPS, PERIODS, periodOf, periodStart, tabOf, type CcPeriodKey, type CcTab } from "./register";
 
 const STATUS_LABEL: Record<string, string> = {
   PUBLISHED: "Published",
@@ -131,9 +131,9 @@ function FilterChip({ label, onPress }: { label: string; onPress: () => void }) 
   );
 }
 
-const footer = (id: string, asOf: string) => {
-  const k = kpi(id);
-  return `as of ${formatISTDate(asOf)} · ${k.owner} · refreshed ${k.refresh}`;
+const footer = (data: CommandCentre, id: string) => {
+  const k = entryFor(data.register, id);
+  return `as of ${formatISTDate(data.asOf)} · ${k.owner} · refreshed ${k.refresh}`;
 };
 
 /* C-01 + C-02 */
@@ -152,7 +152,7 @@ function Overview({ data, onTab }: { data: CommandCentre; onTab: (t: CcTab) => v
             label="Overdue tasks"
             value={overdue!}
             caption={top ? `${top.deptName} carries the most (${top.count})` : "Nothing overdue"}
-            footer={footer("overdue_tasks", data.asOf)}
+            footer={footer(data, "overdue_tasks")}
             icon={ClipboardList}
             tint="red"
             onPress={() => onTab("tasks")}
@@ -165,7 +165,7 @@ function Overview({ data, onTab }: { data: CommandCentre; onTab: (t: CcTab) => v
             label="Approval backlog"
             value={backlog!}
             caption={backlog ? `oldest ${oldest} days past SLA` : "Nothing past SLA"}
-            footer={footer("approval_backlog", data.asOf)}
+            footer={footer(data, "approval_backlog")}
             icon={ListChecks}
             tint="amber"
             onPress={() => onTab("approvals")}
@@ -178,7 +178,7 @@ function Overview({ data, onTab }: { data: CommandCentre; onTab: (t: CcTab) => v
             label="Payment approval backlog"
             value={formatLakh(data.payments.awaitingFinanceTotal)}
             caption={`${data.payments.awaitingFinance} chains awaiting Finance/DoA`}
-            footer={footer("payment_backlog", data.asOf)}
+            footer={footer(data, "payment_backlog")}
             icon={IndianRupee}
             tint="blue"
             onPress={() => onTab("payments")}
@@ -191,7 +191,7 @@ function Overview({ data, onTab }: { data: CommandCentre; onTab: (t: CcTab) => v
             label="Headcount"
             value={formatCount(headcount)}
             caption={`across ${data.headcount.length} departments`}
-            footer={footer("headcount", data.asOf)}
+            footer={footer(data, "headcount")}
             icon={Users}
             tint="green"
             onPress={() => onTab("people")}
@@ -209,7 +209,7 @@ function Overview({ data, onTab }: { data: CommandCentre; onTab: (t: CcTab) => v
             <SectionHeader title={g.title} caps />
             <Card padded={false}>
               {ids.map((id, i) => {
-                const k = kpi(id);
+                const k = entryFor(data.register, id);
                 return (
                   <ListRow
                     key={id}
@@ -408,18 +408,27 @@ function DocumentsTab({
   period: CcPeriodKey;
 }) {
   const start = periodStart(period);
+  // Server breakdown with the same filters (backend G-10); computed from the visible list on older servers.
   const rows = docs.filter((d) => (!deptId || d.departmentId === deptId) && (!start || new Date(d.createdAt) >= start));
-  const byStatus = Object.entries(rows.reduce<Record<string, number>>((m, d) => ((m[d.status] = (m[d.status] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
-  const byDept = Object.entries(rows.reduce<Record<string, number>>((m, d) => ((m[d.departmentId] = (m[d.departmentId] ?? 0) + 1), m), {}))
+  const server = data.documents;
+  const byStatus: [string, number][] = server
+    ? server.byStatus.map((r) => [r.status, r.count])
+    : Object.entries(rows.reduce<Record<string, number>>((m, d) => ((m[d.status] = (m[d.status] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
+  const byDept: [string, number][] = (
+    server
+      ? server.byDepartment.map((r): [string, number] => [r.deptId, r.count])
+      : Object.entries(rows.reduce<Record<string, number>>((m, d) => ((m[d.departmentId] = (m[d.departmentId] ?? 0) + 1), m), {}))
+  )
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5);
+  const visibleTotal = server ? server.total : deptId || start ? rows.length : data.documentCount;
   const max = Math.max(1, ...byDept.map((d) => d[1]));
   const name = (id: string) => data.departments.find((d) => d.id === id)?.name ?? "Department";
   return (
     <>
       <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.lg }}>
         <Donut
-          centerValue={formatCount(deptId || start ? rows.length : data.documentCount)}
+          centerValue={formatCount(visibleTotal)}
           centerLabel="visible"
           slices={byStatus.map(([s, n]) => ({ name: s, value: n, color: DOC_STATUS_COLORS[s] ?? colors.subtle }))}
         />
@@ -469,7 +478,7 @@ function PeopleTab({ data }: { data: CommandCentre }) {
         label="Headcount"
         value={formatCount(total)}
         caption="active accounts"
-        footer={footer("headcount", data.asOf)}
+        footer={footer(data, "headcount")}
         icon={Users}
         tint="green"
         stale={isStale(data.asOf, "monthly")}

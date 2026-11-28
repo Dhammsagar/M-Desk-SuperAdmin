@@ -23,7 +23,6 @@ import {
   Text,
 } from "@/components";
 import { onWipe } from "@/features/auth/controller";
-import { useSession } from "@/store/session";
 import { colors, spacing } from "@/theme";
 import { roleLabel } from "@/utils/text";
 
@@ -47,15 +46,14 @@ function useDebounced(value: string, ms = 350) {
 
 /**
  * B-09: documents, users, workflows, departments, grouped, with counts per tab. Everything listed was
- * sent by the server to this viewer (L4 titles only with named access). See api/search.ts (G-05).
+ * sent by the server to this viewer (L4 titles only with named access): GET /api/search.
  */
 export default function SearchScreen() {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<Tab>("all");
   const term = useDebounced(q.trim());
-  const departments = useSession((s) => s.departments);
   const recent = useRecent();
-  const res = useQuery({ queryKey: qk.search(term), queryFn: () => search(term, departments), enabled: term.length >= 2 });
+  const res = useQuery({ queryKey: qk.search(term), queryFn: () => search(term), enabled: term.length >= 2 });
 
   useEffect(() => {
     if (term.length >= 2 && res.isSuccess) recent.add(term);

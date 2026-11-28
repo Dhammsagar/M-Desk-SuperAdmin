@@ -143,3 +143,33 @@ export const tabOf = (v: unknown): CcTab => (TABS.includes(v as CcTab) ? (v as C
 
 /** Bar colours for department rows (C-04, C-07, C-08). */
 export const BAR_COLORS = ["#E07A1F", "#0D9488", "#DC5B32", "#16803C", "#2563EB", "#7C3AED", "#B45309", "#0369A1"];
+
+/** The register entry, from the server when it sends one (backend G-10), else the local copy above. */
+export function entryFor(
+  server:
+    | {
+        id: string;
+        area: string;
+        label: string;
+        definition: string;
+        owner: string;
+        refresh: KpiRefresh;
+        live: boolean;
+        pendingWave: number | null;
+        pendingNote: string | null;
+      }[]
+    | undefined,
+  id: string,
+): KpiEntry {
+  const s = server?.find((r) => r.id === id);
+  if (!s) return kpi(id);
+  return {
+    id,
+    area: s.area as KpiEntry["area"],
+    label: s.label,
+    definition: s.definition,
+    owner: s.owner,
+    refresh: s.refresh,
+    pending: s.live ? null : { wave: (s.pendingWave as 2 | 3 | null) ?? null, note: s.pendingNote ?? "" },
+  };
+}

@@ -182,7 +182,11 @@ export function DepartmentDetailScreen() {
         <Card style={{ flexDirection: "row", paddingVertical: spacing.md }}>
           <Count label="Members" value={dept._count?.memberships ?? members.length} />
           <Count label="Documents" value={docs} onPress={() => router.push({ pathname: "/documents", params: { departmentId: dept.id } })} />
-          <Count label="Open approvals" value={null} />
+          <Count
+            label="Open approvals"
+            value={dash.data?.openApprovals ? (dash.data.openApprovals[dept.id] ?? 0) : null}
+            onPress={() => router.push("/workflows")}
+          />
         </Card>
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           {workspace ? (
@@ -232,7 +236,6 @@ export function DepartmentDetailScreen() {
             ))}
           </Card>
         )}
-        <Text variant="caption">Open approvals per department need a server count (API_CONTRACT G-23).</Text>
       </Body>
     </Screen>
   );

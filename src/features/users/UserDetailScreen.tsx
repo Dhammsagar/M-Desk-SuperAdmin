@@ -33,7 +33,7 @@ import type { Directory, User } from "@/types/api";
 import { colors, pill, spacing } from "@/theme";
 import { formatISTDate } from "@/utils/format";
 import { actionLabel, roleDescription, roleLabel, ROLE_INFO } from "@/utils/text";
-import { grantState } from "./rules";
+import { grantState, historyText } from "./rules";
 import { RevokeSheet } from "./UsersScreen";
 
 type Sheet = null | "name" | "role" | "dept" | "disable" | "enable" | "delete" | "refused" | { removeMembership: { id: string; departmentName: string } };
@@ -423,6 +423,9 @@ function AccountSheets({
   const bio = async (reason: string) => {
     if (!(await confirmIdentity(reason))) throw new Error("Not confirmed. Nothing was changed.");
   };
+  // E-15: what history blocks the delete (GET /api/users/:id), loaded when the refusal is shown.
+  const detail = useQuery({ queryKey: qk.user(user.id), queryFn: () => usersApi.detail(user.id), enabled: sheet === "refused" });
+  const history = detail.data ? historyText(detail.data.history) : null;
   const disable = useMutation({
     mutationFn: async () => (await bio("Confirm to disable this account"), usersApi.update({ userId: user.id, status: "DISABLED" })),
     onSuccess: () => onDone(`${user.name} is disabled and signed out everywhere`),
@@ -505,8 +508,8 @@ function AccountSheets({
         title="This user can’t be deleted"
         message={
           <Text>
-            <Text variant="bodyStrong">{user.name}</Text> has history in M-DESK (documents, tasks, grants or audit entries). Delete is only for accounts added
-            by mistake. Disable it instead so the records stay intact.
+            <Text variant="bodyStrong">{user.name}</Text> has history in M-DESK ({history ?? "documents, tasks, grants or audit entries"}). Delete is only for
+            accounts added by mistake. Disable it instead so the records stay intact.
           </Text>
         }
         cancelLabel="Close"

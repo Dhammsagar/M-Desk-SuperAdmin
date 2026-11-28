@@ -215,19 +215,8 @@ export function NewVersionScreen() {
   const next = (doc?.currentVersion ?? 0) + 1;
   const noteOk = note.trim().length >= 3;
   const m = useMutation({
-    mutationFn: async () => {
-      const r = await documentsApi.newVersion(id, note.trim(), file!);
-      // The backend keeps the status on a new version; the design says Published → Revised, so the app
-      // makes that allowed move right after (two calls, not atomic: API_CONTRACT gap G-25).
-      if (doc?.status === "PUBLISHED") {
-        try {
-          await documentsApi.setStatus(id, "REVISED");
-        } catch {
-          toast.error("New version saved, but the status could not be moved to Revised. Do it from the document.");
-        }
-      }
-      return r;
-    },
+    // A Published document moves to Revised on the server in the same step (backend G-25).
+    mutationFn: () => documentsApi.newVersion(id, note.trim(), file!),
     onSuccess: (r) => {
       toast.success(`v${r.version} uploaded`);
       void qc.invalidateQueries({ queryKey: qk.documentsAll });

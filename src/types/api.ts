@@ -109,6 +109,8 @@ export const dashboardSchema = z.looseObject({
   recent: z.array(documentSchema.extend({ createdBy: z.looseObject({ name: z.string() }).optional() })),
   transitions: z.array(z.looseObject({ targetId: nStr, to: nStr, createdAt: date })),
   powerBI: z.boolean().optional(),
+  /** Open approval chains per department they wait on (backend G-23). */
+  openApprovals: z.record(z.string(), z.number()).optional(),
 });
 export type Dashboard = z.infer<typeof dashboardSchema>;
 
@@ -123,7 +125,17 @@ export type Analytics = z.infer<typeof analyticsSchema>;
 
 /* ───────── notifications ───────── */
 
-export const notificationSchema = z.looseObject({ id, title: z.string(), body: nStr.optional(), link: nStr.optional(), readAt: nDate, createdAt: date });
+export const notificationSchema = z.looseObject({
+  id,
+  title: z.string(),
+  body: nStr.optional(),
+  link: nStr.optional(),
+  /** The record it is about (backend G-06), e.g. WorkflowInstance or Alert. */
+  targetType: nStr.optional(),
+  targetId: nStr.optional(),
+  readAt: nDate,
+  createdAt: date,
+});
 export type NotificationRow = z.infer<typeof notificationSchema>;
 export const notificationsSchema = z.looseObject({ rows: z.array(notificationSchema), unread: z.number() });
 
@@ -151,6 +163,30 @@ export const commandCentreSchema = z.looseObject({
     .nullable(),
   headcount: z.array(z.looseObject({ deptId: z.string(), deptName: z.string(), deptSlug: z.string(), total: z.number() })).nullable(),
   documentCount: z.number(),
+  /** Server breakdown for C-07 (backend G-10). */
+  documents: z
+    .looseObject({
+      total: z.number(),
+      byStatus: z.array(z.looseObject({ status: z.string(), count: z.number() })),
+      byDepartment: z.array(z.looseObject({ deptId: z.string(), count: z.number() })),
+    })
+    .optional(),
+  /** Visible KPI register entries (backend G-10). */
+  register: z
+    .array(
+      z.looseObject({
+        id: z.string(),
+        area: z.string(),
+        label: z.string(),
+        definition: z.string(),
+        owner: z.string(),
+        refresh: z.enum(["daily", "monthly"]),
+        live: z.boolean(),
+        pendingWave: z.number().nullable(),
+        pendingNote: nStr,
+      }),
+    )
+    .optional(),
 });
 export type CommandCentre = z.infer<typeof commandCentreSchema>;
 
@@ -295,7 +331,12 @@ export const wfInstanceSchema = z.looseObject({
 });
 export type WfInstance = z.infer<typeof wfInstanceSchema>;
 
-const wfRow = z.looseObject({ instance: wfInstanceSchema, actions: z.array(z.enum(["APPROVED", "REJECTED", "RETURNED", "CANCELLED", "RESUBMITTED"])) });
+export const wfRow = z.looseObject({
+  instance: wfInstanceSchema,
+  actions: z.array(z.enum(["APPROVED", "REJECTED", "RETURNED", "CANCELLED", "RESUBMITTED"])),
+  /** GET /api/workflows/:id only: the chain waits at the viewer's own tier (backend G-08). */
+  atMyTier: z.boolean().optional(),
+});
 export type WfRow = z.infer<typeof wfRow>;
 export const wfDeskSchema = z.looseObject({ startedByMe: z.array(wfRow), awaitingMine: z.array(wfRow), definitions: z.array(wfDefinitionSchema) });
 export type WfDesk = z.infer<typeof wfDeskSchema>;
@@ -434,5 +475,51 @@ export const deviceSchema = z.looseObject({ id, platform: z.string(), topics: z.
 export const devicesSchema = z.looseObject({ devices: z.array(deviceSchema), topics: z.array(z.string()) });
 
 /* ───────── generic ───────── */
+
+/* ───────── search (backend G-05) ───────── */
+
+export const searchSchema = z.looseObject({
+  q: z.string(),
+  documents: z.array(
+    z.looseObject({
+      id,
+      title: z.string(),
+      status: z.enum(DOC_STATUSES),
+      confidentiality: z.enum(LEVELS),
+      departmentId: z.string(),
+      currentVersion: z.number(),
+      updatedAt: date,
+      department: person.nullable(),
+    }),
+  ),
+  users: z.array(z.looseObject({ id, name: z.string(), email: z.string(), status: z.string(), role: z.string() })),
+  workflows: z.array(
+    z.looseObject({
+      id,
+      title: z.string(),
+      status: z.string(),
+      amount: money,
+      createdAt: date,
+      definition: z.looseObject({ key: z.string(), name: z.string() }),
+      requester: person,
+    }),
+  ),
+  departments: z.array(department3),
+  counts: z.looseObject({ documents: z.number(), users: z.number(), workflows: z.number(), departments: z.number() }),
+});
+export type SearchResults = z.infer<typeof searchSchema>;
+
+/* ───────── one user (backend G-11) ───────── */
+
+export const userDetailSchema = z.looseObject({
+  id,
+  name: z.string(),
+  email: z.string(),
+  status: z.enum(["ACTIVE", "DISABLED"]),
+  invitePending: z.boolean(),
+  role: z.string(),
+  history: z.looseObject({ documents: z.number(), tasks: z.number(), approvals: z.number(), grants: z.number(), auditEntries: z.number() }),
+});
+export type UserDetail = z.infer<typeof userDetailSchema>;
 
 export const anyOk = z.unknown();

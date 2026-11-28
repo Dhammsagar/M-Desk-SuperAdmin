@@ -757,9 +757,13 @@ Body `{ policy: "ENVIRONMENT" | "FAIL" }`. 200 `{ policy }`.
 
 ## 7. GAPS
 
-> **Status (build Step 1):** G-01, G-02, G-03 and G-04 are implemented on the `M-Desk_be` branch
-> `feature/mobile-bearer-auth` (bearer sessions, `/api/devices` with per-device topics, FCM with generic
-> text, push for new Critical/High alerts). The rest are open; the app works around them as noted.
+> **Status:** implemented on the `M-Desk_be` branch `feature/mobile-bearer-auth`: G-01 to G-04 (bearer
+> sessions, `/api/devices` with per-device topics, FCM with generic text, push for new Critical/High
+> alerts) and G-05, G-06, G-08, G-10, G-11, G-22, G-23, G-25 (`GET /api/search`, notification
+> `targetType`/`targetId`, `GET /api/workflows/:id` with `atMyTier`, Command Centre `register` and
+> `documents`, `GET /api/users/:id` with history counts, device on sign-in audit rows, dashboard
+> `openApprovals`, Published → Revised on a new version). Still open: G-07 (uses targets now), G-09,
+> G-12 to G-20, G-21 (app workaround), G-24 (web config).
 
 What the designs need that the backend does not provide. **Blocking** = the screen can't work
 as designed without a backend change. **Workaround** = the app can ship with a client-side

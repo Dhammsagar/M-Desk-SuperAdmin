@@ -9,7 +9,7 @@ import type { NotificationRow } from "@/types/api";
 import { useSession } from "@/store/session";
 import { colors, spacing } from "@/theme";
 import { formatRelative } from "@/utils/format";
-import { notificationKind, routeForWebLink } from "@/utils/links";
+import { notificationKind, routeForNotification } from "@/utils/links";
 
 type Tab = "all" | "alerts" | "approvals" | "documents";
 const ICON = { alerts: ShieldAlert, approvals: ListChecks, documents: FileText, other: Bell } as const;
@@ -45,7 +45,7 @@ export default function NotificationsScreen() {
       markOne.mutate(n.id);
       useSession.getState().set({ unread: Math.max(0, useSession.getState().unread - 1) });
     }
-    const route = routeForWebLink(n.link);
+    const route = routeForNotification(n);
     if (route) router.push(route);
   }
 
