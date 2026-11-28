@@ -115,7 +115,7 @@ export function BarRow({ label, value, max, color = colors.primary500, display, 
 }
 
 /** Alert card with the severity colour on its left edge (D-01). */
-export function AlertCard({ title, severity, status, meta, onPress, testID }: { title: string; severity: SeverityKey; status: string; meta: string; onPress?: () => void; testID?: string }) {
+export function AlertCard({ title, subtitle, severity, status, meta, onPress, testID }: { title: string; subtitle?: string; severity: SeverityKey; status: string; meta: string; onPress?: () => void; testID?: string }) {
   return (
     <Pressable testID={testID} onPress={onPress} accessibilityRole="button" accessibilityLabel={`${SEV[severity].label} alert: ${title}`} style={({ pressed }) => [styles.alert, { borderLeftColor: SEV[severity].edge }, pressed && { opacity: 0.9 }]}>
       <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}>
@@ -124,6 +124,11 @@ export function AlertCard({ title, severity, status, meta, onPress, testID }: { 
         </Text>
         <SeverityPill level={severity} />
       </View>
+      {subtitle ? (
+        <Text variant="caption" numberOfLines={1} style={{ marginTop: 2 }}>
+          {subtitle}
+        </Text>
+      ) : null}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 }}>
         <StatusPill status={status} />
         <Text variant="caption" style={{ flex: 1 }} numberOfLines={1}>
