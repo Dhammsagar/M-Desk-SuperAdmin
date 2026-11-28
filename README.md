@@ -70,4 +70,60 @@ generic push text; L4 files viewed in-app and never saved; exports through the s
 
 ## Build & release
 
-See `eas.json`. Commands are in the "Build & release" section added in Step 20 below.
+Version 1.0.0, Android `versionCode` 1 (`app.json`). Package `com.manikstu.mdesk.admin`. Icons and splash are rendered
+from the M-DESK emblem (`assets/`); replace them with the official artwork when the brand files are available.
+
+Build profiles (`eas.json`):
+
+| Profile | Output | Server | Notes |
+|---|---|---|---|
+| `development` | APK with the dev client | LAN `http://` allowed | for `npm start` / live reload |
+| `preview` | installable APK | LAN `http://` allowed | internal testing on phones |
+| `production` | AAB for Google Play | **HTTPS only** (cleartext blocked, app refuses http) | optional certificate pins: `MDESK_PIN_HOST`, `MDESK_CERT_PINS` |
+
+Before building, set the server addresses in the profile's `env` in `eas.json` (or as EAS environment variables):
+`EXPO_PUBLIC_API_BASE_URL` (backend, e.g. `http://192.168.1.10:4000` for a PC on the same Wi-Fi) and `EXPO_PUBLIC_WEB_BASE_URL`.
+
+Push (FCM): put the Firebase project's `google-services.json` in the repo root (gitignored), or for EAS upload it as a file
+environment variable named `GOOGLE_SERVICES_JSON`. The backend needs `FCM_SERVICE_ACCOUNT_JSON`.
+
+Android App Links: the reset link `https://mdesk.manikstu.in/login/reset-password#token=…` opens the app once the web server
+serves `/.well-known/assetlinks.json` with this package name and the signing certificate's SHA-256
+(`eas credentials` shows it).
+
+### Preview APK on your phone (EAS cloud build)
+
+```bash
+npm install
+npx eas-cli@latest login                      # Expo account
+npx eas-cli@latest init                       # first time only: links the project (writes the EAS project id)
+npx eas-cli@latest build --platform android --profile preview
+```
+
+When the build finishes, EAS prints a link and a QR code. Open it on the phone, download the `.apk`, allow
+"Install unknown apps" for the browser when Android asks, and install. Or, with the phone connected by USB:
+
+```bash
+adb install path/to/downloaded.apk
+```
+
+### Preview APK built on this PC (no EAS)
+
+Needs Android Studio (SDK + JDK 17).
+
+```bash
+npm install
+npx expo prebuild --platform android --clean
+cd android
+./gradlew assembleRelease                     # Windows: gradlew.bat assembleRelease
+adb install app/build/outputs/apk/release/app-release.apk
+```
+
+The local release APK is signed with the debug key (fine for testing; Play needs the EAS or your own release key).
+
+### Production (Google Play)
+
+```bash
+npx eas-cli@latest build --platform android --profile production   # .aab
+npx eas-cli@latest submit --platform android --profile production  # optional: upload to Play
+```

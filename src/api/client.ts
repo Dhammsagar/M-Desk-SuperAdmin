@@ -7,6 +7,8 @@ import { tokenStore } from "./token";
 // 15 s timeout, and the client header that makes sign-in return the token (API_CONTRACT §2.2).
 
 export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL ?? "http://localhost:4000").replace(/\/+$/, "");
+/** "development" | "preview" | "production"; anything else is treated as production (strictest). */
+export const APP_VARIANT = process.env.EXPO_PUBLIC_APP_VARIANT ?? "production";
 export const WEB_BASE_URL = (process.env.EXPO_PUBLIC_WEB_BASE_URL ?? "").replace(/\/+$/, "");
 
 declare module "axios" {
@@ -45,8 +47,9 @@ export function createClient(baseURL = `${API_BASE_URL}/api`): AxiosInstance {
   });
 
   client.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-    // Release builds talk to the server over HTTPS only; a misconfigured http:// URL never carries the token.
-    if (!__DEV__ && !baseURL.startsWith("https://")) {
+    // Production builds talk to the server over HTTPS only; a misconfigured http:// URL never carries the
+    // token. Only an internal preview build (EXPO_PUBLIC_APP_VARIANT=preview) may use a LAN http backend.
+    if (!__DEV__ && APP_VARIANT !== "preview" && !baseURL.startsWith("https://")) {
       throw new ApiError(0, "INSECURE_TRANSPORT", "This build is set to an insecure (http) server address. Ask IT for an updated app.");
     }
     const token = tokenStore.get();
