@@ -6,6 +6,7 @@ import { Building2, Clock, FileText, ListChecks } from "lucide-react-native";
 import { create } from "zustand";
 import { errorMessage, qk, search } from "@/api";
 import { AppBar, Avatar, Card, ConfidentialityChip, EmptyState, ErrorState, IconTile, ListRow, Screen, SearchField, SectionHeader, SkeletonList, StatusPill, TabChips, Text } from "@/components";
+import { onWipe } from "@/features/auth/controller";
 import { useSession } from "@/store/session";
 import { colors, spacing } from "@/theme";
 import { roleLabel } from "@/utils/text";
@@ -15,6 +16,7 @@ const useRecent = create<{ items: string[]; add: (q: string) => void }>((set) =>
   items: [],
   add: (q) => set((s) => ({ items: [q, ...s.items.filter((x) => x !== q)].slice(0, 6) })),
 }));
+onWipe(() => useRecent.setState({ items: [] }));
 
 type Tab = "all" | "documents" | "users" | "workflows" | "departments";
 

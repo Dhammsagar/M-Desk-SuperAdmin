@@ -1,6 +1,6 @@
 /* global jest */
 // Node tests: native modules replaced by in-memory fakes.
-globalThis.__DEV__ = false;
+globalThis.__DEV__ = true;
 process.env.EXPO_PUBLIC_API_BASE_URL = "http://api.test";
 
 jest.mock("expo-secure-store", () => {

@@ -34,41 +34,41 @@ const schema = z.looseObject({ ok: z.boolean() });
 describe("request", () => {
   it("sends the bearer token and the mobile client header", async () => {
     await tokenStore.set("a".repeat(64));
-    let seen: Headers | null = null;
+    const seen: { h?: Headers } = {};
     server.use(
       mswHttp.get(`${BASE}/thing`, ({ request }) => {
-        seen = request.headers;
+        seen.h = request.headers;
         return HttpResponse.json({ data: { ok: true } });
       }),
     );
     await expect(get("/thing", schema)).resolves.toEqual({ ok: true });
-    expect(seen!.get("authorization")).toBe(`Bearer ${"a".repeat(64)}`);
-    expect(seen!.get("x-mdesk-client")).toBe("mobile");
+    expect(seen.h!.get("authorization")).toBe(`Bearer ${"a".repeat(64)}`);
+    expect(seen.h!.get("x-mdesk-client")).toBe("mobile");
     expect(handlers.onOnline).toHaveBeenCalled();
   });
 
   it("sends no Authorization header when signed out", async () => {
-    let auth: string | null = "unset";
+    const seen: { auth?: string | null } = {};
     server.use(
       mswHttp.get(`${BASE}/thing`, ({ request }) => {
-        auth = request.headers.get("authorization");
+        seen.auth = request.headers.get("authorization");
         return HttpResponse.json({ data: { ok: true } });
       }),
     );
     await get("/thing", schema);
-    expect(auth).toBeNull();
+    expect(seen.auth).toBeNull();
   });
 
   it("drops empty filter values from the query string", async () => {
-    let url = "";
+    const seen: { url?: string } = {};
     server.use(
       mswHttp.get(`${BASE}/thing`, ({ request }) => {
-        url = request.url;
+        seen.url = request.url;
         return HttpResponse.json({ data: { ok: true } });
       }),
     );
     await get("/thing", schema, { q: "", status: undefined, page: 2, dept: null });
-    expect(url).toBe(`${BASE}/thing?page=2`);
+    expect(seen.url).toBe(`${BASE}/thing?page=2`);
   });
 });
 
@@ -125,5 +125,18 @@ describe("interceptor", () => {
 
   it("timeout is set to 15 s", () => {
     expect(http.defaults.timeout).toBe(15_000);
+  });
+
+  it("release builds refuse an http:// server: the token is never sent in clear text", async () => {
+    await tokenStore.set("b".repeat(64));
+    const seen = { called: false };
+    server.use(mswHttp.get(`${BASE}/x`, () => ((seen.called = true), HttpResponse.json({ data: { ok: true } }))));
+    (globalThis as { __DEV__?: boolean }).__DEV__ = false;
+    try {
+      await expect(get("/x", schema)).rejects.toMatchObject({ code: "INSECURE_TRANSPORT" });
+      expect(seen.called).toBe(false);
+    } finally {
+      (globalThis as { __DEV__?: boolean }).__DEV__ = true;
+    }
   });
 });

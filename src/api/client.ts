@@ -45,6 +45,10 @@ export function createClient(baseURL = `${API_BASE_URL}/api`): AxiosInstance {
   });
 
   client.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+    // Release builds talk to the server over HTTPS only; a misconfigured http:// URL never carries the token.
+    if (!__DEV__ && !baseURL.startsWith("https://")) {
+      throw new ApiError(0, "INSECURE_TRANSPORT", "This build is set to an insecure (http) server address. Ask IT for an updated app.");
+    }
     const token = tokenStore.get();
     if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`;
     return config;
