@@ -34,7 +34,8 @@ export default function HomeScreen() {
 
   const stats = useMemo(() => {
     const d = dash.data;
-    const now = Date.now();
+    // "This week" is measured from when the figures were fetched (keeps render pure).
+    const now = Math.max(dash.dataUpdatedAt, desk.dataUpdatedAt);
     const pending = desk.data?.awaitingMine ?? [];
     return {
       departments: d?.departments.length ?? 0,
@@ -43,7 +44,7 @@ export default function HomeScreen() {
       pending: pending.length,
       pendingWeek: pending.filter((p) => now - new Date(p.instance.createdAt).getTime() < WEEK).length,
     };
-  }, [dash.data, desk.data]);
+  }, [dash.data, desk.data, dash.dataUpdatedAt, desk.dataUpdatedAt]);
 
   const refreshing = dash.isRefetching || desk.isRefetching;
   const refresh = () => {

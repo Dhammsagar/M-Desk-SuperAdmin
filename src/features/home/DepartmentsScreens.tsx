@@ -40,7 +40,7 @@ export function AnalyticsScreen() {
       <Body>
         <AnalyticsCards key={key} />
         <Banner tone="grey" title="Power BI">
-          The web can embed a Power BI report here. It needs a desktop-size view, so it isn't shown on the phone. Open the Command Centre for the KPI register.
+          The web can embed a Power BI report here. It needs a desktop-size view, so it isn’t shown on the phone. Open the Command Centre for the KPI register.
         </Banner>
         <Button label="Open the Command Centre" icon={BarChart3} variant="secondary" onPress={() => router.push("/reports")} />
       </Body>
