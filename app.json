@@ -85,7 +85,15 @@
       "typedRoutes": false
     },
     "extra": {
-      "router": {}
-    }
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "9a405c63-0058-4b61-b020-65777639114f"
+      }
+    },
+    "owner": "dhammsagar"
   }
 }

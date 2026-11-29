@@ -1,5 +1,5 @@
 import { forwardRef, useRef, useState, type ComponentRef, type ComponentType } from "react";
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
+import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { AlertCircle, ChevronDown, Eye, EyeOff, Search, X } from "lucide-react-native";
 import { colors, fonts, radius, touch } from "@/theme";
 import { Text } from "./Text";
@@ -256,7 +256,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   multi: { alignItems: "flex-start", paddingVertical: 10 },
-  focusRing: { shadowColor: colors.primary500, shadowOpacity: 0.25, shadowRadius: 4, shadowOffset: { width: 0, height: 0 }, elevation: 2 },
+  // iOS only: toggling a shadow or elevation on a focused input's box makes Android move focus to
+  // the next input, so the keyboard closes as soon as it opens. The green border marks focus there.
+  focusRing: Platform.select({
+    ios: { shadowColor: colors.primary500, shadowOpacity: 0.25, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },
+    default: {},
+  }),
   input: { flex: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.ink, paddingVertical: 10 },
   helperRow: { flexDirection: "row", gap: 4, alignItems: "center" },
   helper: { marginTop: 0 },
