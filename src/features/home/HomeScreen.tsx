@@ -100,7 +100,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <View style={{ paddingHorizontal: spacing.lg, marginTop: -40, gap: spacing.md }}>
+        <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.lg, gap: spacing.md }}>
           {dash.isError ? (
             <Card>
               <ErrorState message={errorMessage(dash.error)} onRetry={refresh} />
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
-  hero: { backgroundColor: colors.primary900, paddingHorizontal: spacing.lg, paddingBottom: 56 },
+  hero: { backgroundColor: colors.primary900, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
   heroSmall: { color: "rgba(255,255,255,0.75)", fontFamily: fonts.regular, fontSize: 12 },
   heroName: { color: "#FFFFFF", fontFamily: fonts.bold, fontSize: 18 },
   headline: { backgroundColor: "#EEF5E9", borderRadius: radius.lg, borderWidth: 1, borderColor: "#D7E6CC", padding: spacing.lg, gap: 6 },
