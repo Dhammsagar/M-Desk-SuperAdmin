@@ -24,13 +24,22 @@ module.exports = ({ config }) => {
     ...f,
     data: f.data.map((d) => (host && d.pathPrefix === "/login/reset-password" ? { ...d, host } : d)),
   }));
+  // Release builds: phones only (ARM), which halves the APK (x86/x86_64 are for emulators), and no
+  // "display over other apps" permission (Expo's Android template adds it; the app never draws overlays).
+  const plugins = (config.plugins ?? []).map((p) =>
+    production && (p === "expo-build-properties" || (Array.isArray(p) && p[0] === "expo-build-properties"))
+      ? ["expo-build-properties", { ...(Array.isArray(p) ? p[1] : {}), android: { buildArchs: ["arm64-v8a", "armeabi-v7a"] } }]
+      : p,
+  );
+  const blockedPermissions = [...(config.android?.blockedPermissions ?? []), ...(production ? ["android.permission.SYSTEM_ALERT_WINDOW"] : [])];
   return {
     ...config,
     android: {
       ...config.android,
       intentFilters,
+      blockedPermissions,
       ...(hasFirebase ? { googleServicesFile: googleServices } : {}),
     },
-    plugins: [...(config.plugins ?? []), ["./plugins/withNetworkSecurity", { allowCleartext: !production }]],
+    plugins: [...plugins, ["./plugins/withNetworkSecurity", { allowCleartext: !production }]],
   };
 };
