@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { usePreventScreenCapture } from "expo-screen-capture";
+import { allowScreenCaptureAsync, preventScreenCaptureAsync } from "expo-screen-capture";
 import { useFonts, Inter_400Regular, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold } from "@expo-google-fonts/inter";
 import { SourceSerif4_600SemiBold, SourceSerif4_700Bold } from "@expo-google-fonts/source-serif-4";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -24,9 +24,20 @@ import { colors } from "@/theme";
 // and the session check has an answer (A-01).
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+const CAPTURE_KEY = "root";
+const ALLOW_SCREEN_CAPTURE = __DEV__ || process.env.EXPO_PUBLIC_ALLOW_SCREEN_CAPTURE === "true";
+
 export default function RootLayout() {
   // FLAG_SECURE app-wide: no screenshots or screen recording anywhere (p.07, p.28).
-  usePreventScreenCapture();
+  // Lifted in dev builds and when EXPO_PUBLIC_ALLOW_SCREEN_CAPTURE=true, so the app can be
+  // screen-shared for demos; release builds without the flag stay blocked.
+  useEffect(() => {
+    if (ALLOW_SCREEN_CAPTURE) return;
+    preventScreenCaptureAsync(CAPTURE_KEY).catch(() => {});
+    return () => {
+      allowScreenCaptureAsync(CAPTURE_KEY).catch(() => {});
+    };
+  }, []);
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, SourceSerif4_600SemiBold, SourceSerif4_700Bold });
   const phase = useSession((s) => s.phase);
   const locked = useSession((s) => s.locked);
