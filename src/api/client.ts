@@ -15,7 +15,25 @@ declare module "axios" {
   interface AxiosRequestConfig {
     /** Auth routes: a 401/403 here is an answer for the form, not a session event. */
     skipAuthHandling?: boolean;
+    /** The wake-up ping itself (never waits for another wake-up). */
+    isWakePing?: boolean;
   }
+}
+
+/**
+ * Hosting that sleeps when idle (Render free plan: after ~15 min) takes up to a minute to answer the
+ * first request, far over the 15 s timeout. With EXPO_PUBLIC_SERVER_SLEEPS=true, a request made after
+ * 10 quiet minutes first waits (up to 75 s) for GET /health; concurrent requests share that wait.
+ */
+export const SERVER_SLEEPS = process.env.EXPO_PUBLIC_SERVER_SLEEPS === "true";
+export const WAKE_AFTER_IDLE_MS = 10 * 60_000;
+export const WAKE_TIMEOUT_MS = 75_000;
+const wake = { lastAnswer: 0, pending: null as Promise<void> | null };
+
+/** Tests only: forget when the server last answered. */
+export function resetServerWake() {
+  wake.lastAnswer = 0;
+  wake.pending = null;
 }
 
 /** What the app does on session events. Registered by the session controller (no import cycles). */
@@ -39,14 +57,31 @@ export function configureApiHandlers(h: Partial<ApiHandlers>) {
   Object.assign(handlers, h);
 }
 
-export function createClient(baseURL = `${API_BASE_URL}/api`): AxiosInstance {
+export function createClient(baseURL = `${API_BASE_URL}/api`, opts: { serverSleeps?: boolean } = {}): AxiosInstance {
+  const serverSleeps = opts.serverSleeps ?? SERVER_SLEEPS;
   const client = axios.create({
     baseURL,
     timeout: 15_000,
     headers: { Accept: "application/json", "X-MDesk-Client": "mobile" },
   });
 
-  client.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  /** Waits for a sleeping server to wake. Never throws: the real request reports any failure itself. */
+  const wakeServer = (): Promise<void> => {
+    if (!serverSleeps || Date.now() - wake.lastAnswer < WAKE_AFTER_IDLE_MS) return Promise.resolve();
+    wake.pending ??= client
+      .get("/health", { isWakePing: true, skipAuthHandling: true, timeout: WAKE_TIMEOUT_MS })
+      .then(
+        () => undefined,
+        () => undefined,
+      )
+      .finally(() => {
+        wake.pending = null;
+      });
+    return wake.pending;
+  };
+
+  client.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+    if (!config.isWakePing) await wakeServer();
     // Production builds talk to the server over HTTPS only; a misconfigured http:// URL never carries the
     // token. Only an internal preview build (EXPO_PUBLIC_APP_VARIANT=preview) may use a LAN http backend.
     if (!__DEV__ && APP_VARIANT !== "preview" && !baseURL.startsWith("https://")) {
@@ -59,10 +94,12 @@ export function createClient(baseURL = `${API_BASE_URL}/api`): AxiosInstance {
 
   client.interceptors.response.use(
     (res) => {
+      wake.lastAnswer = Date.now();
       handlers.onOnline();
       return res;
     },
     (e: AxiosError) => {
+      if (e.response) wake.lastAnswer = Date.now();
       const err = toApiError(e);
       const skip = e.config?.skipAuthHandling;
       if (err.code === "OFFLINE") handlers.onOffline();

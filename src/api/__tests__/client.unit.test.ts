@@ -1,7 +1,7 @@
 import { http as mswHttp, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { z } from "zod";
-import { configureApiHandlers, get, http, send } from "../client";
+import { configureApiHandlers, createClient, get, http, resetServerWake, send } from "../client";
 import { ApiError } from "../errors";
 import { tokenStore } from "../token";
 
@@ -141,5 +141,38 @@ describe("interceptor", () => {
     } finally {
       (globalThis as { __DEV__?: boolean }).__DEV__ = true;
     }
+  });
+});
+
+describe("sleeping server (EXPO_PUBLIC_SERVER_SLEEPS)", () => {
+  beforeEach(() => resetServerWake());
+  afterEach(() => resetServerWake());
+
+  it("waits for /health once before the first request, and not again while the server is answering", async () => {
+    const order: string[] = [];
+    server.use(
+      mswHttp.get(`${BASE}/health`, () => (order.push("health"), HttpResponse.json({ ok: true }))),
+      mswHttp.get(`${BASE}/x`, () => (order.push("x"), HttpResponse.json({ data: { ok: true } }))),
+    );
+    const client = createClient(BASE, { serverSleeps: true });
+    await Promise.all([client.get("/x"), client.get("/x")]);
+    await client.get("/x");
+    expect(order).toEqual(["health", "x", "x", "x"]);
+  });
+
+  it("a failed wake-up does not block the request: it reports its own result", async () => {
+    server.use(
+      mswHttp.get(`${BASE}/health`, () => HttpResponse.error()),
+      mswHttp.get(`${BASE}/x`, () => HttpResponse.json({ data: { ok: true } })),
+    );
+    const client = createClient(BASE, { serverSleeps: true });
+    await expect(client.get("/x")).resolves.toMatchObject({ status: 200 });
+  });
+
+  it("is off unless the build says the server sleeps", async () => {
+    const order: string[] = [];
+    server.use(mswHttp.get(`${BASE}/x`, () => (order.push("x"), HttpResponse.json({ data: { ok: true } }))));
+    await createClient(BASE).get("/x");
+    expect(order).toEqual(["x"]);
   });
 });

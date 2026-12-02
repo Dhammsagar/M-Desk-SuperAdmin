@@ -49,3 +49,9 @@ coverage/
 
 # Firebase config is environment-specific
 google-services.json
+
+# Build outputs and signing material: never commit
+*.apk
+*.aab
+*.keystore
+credentials.json
