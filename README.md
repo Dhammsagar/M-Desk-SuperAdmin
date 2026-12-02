@@ -79,15 +79,63 @@ Build profiles (`eas.json`):
 |---|---|---|---|
 | `development` | APK with the dev client | LAN `http://` allowed | for `npm start` / live reload |
 | `preview` | installable APK | LAN `http://` allowed | internal testing on phones |
+| `release-apk` | **signed APK to share** | **HTTPS only**, production server | same settings as `production`, as an installable APK |
 | `production` | AAB for Google Play | **HTTPS only** (cleartext blocked, app refuses http) | optional certificate pins: `MDESK_PIN_HOST`, `MDESK_CERT_PINS` |
 
-Before building, set the server addresses in the profile's `env` in `eas.json` (or as EAS environment variables):
-`EXPO_PUBLIC_API_BASE_URL` (backend, e.g. `http://192.168.1.10:4000` for a PC on the same Wi-Fi) and `EXPO_PUBLIC_WEB_BASE_URL`.
+Production server addresses (in `eas.json`, profile `production`, inherited by `release-apk`):
+
+| Variable | Value |
+|---|---|
+| `EXPO_PUBLIC_API_BASE_URL` | `https://mdesk-backend.onrender.com` (Render, `M-Desk_be/render.yaml`) |
+| `EXPO_PUBLIC_WEB_BASE_URL` | `https://mdeskfe.vercel.app` (web app; reset-password links open here or in the app) |
+| `EXPO_PUBLIC_SERVER_SLEEPS` | `true`: the Render free plan sleeps after ~15 idle minutes and takes up to a minute to wake. After 10 quiet minutes the app first waits (up to 75 s) for `GET /api/health`, so the first sign-in of the day doesn't time out. Set `false` on an always-on server. |
+
+The installed app never uses `localhost` or a LAN address: `development`/`preview` builds are for a PC on the same Wi-Fi,
+`release-apk`/`production` builds talk only to the HTTPS server above.
+
+**The production backend must run the mobile auth change** (branch `feature/mobile-bearer-auth` of `M-Desk_be`, merged and
+deployed to Render). Until then the release app reaches the server (a wrong password gets "Invalid email or password")
+but a correct sign-in shows "This server doesn't support the mobile app yet", because the server doesn't issue
+bearer tokens yet.
+
+### Signed release APK (to share)
+
+```bash
+npx eas-cli@latest build --platform android --profile release-apk
+```
+
+EAS signs the APK with the project's release keystore, which is stored on Expo's servers (`npx eas-cli@latest credentials`
+shows it and can download a backup). No keystore or password is in this repository; keep it that way (`*.jks`,
+`*.keystore`, `credentials.json` are gitignored). Every update must be signed with the same key, or phones refuse to
+update over the installed app.
+
+For a new version, raise `version` and `android.versionCode` in `app.json` before building.
+
+### Installing the APK on a phone
+
+1. Open the download link on the Android phone and download `M-DESK-Admin-<version>.apk`.
+2. Tap the file. If Android asks, allow **Install unknown apps** for the browser or Files app (Settings → Apps → Special
+   app access → Install unknown apps), then go back and tap **Install**.
+3. Xiaomi/Redmi (MIUI/HyperOS): if the install is blocked, turn off "MIUI optimization" checks for unknown sources or use
+   Settings → Privacy protection → Special permissions → Install unknown apps.
+4. Open **M-DESK Admin** and sign in with a **Super Admin** account. Other roles see "This app is for Super Admin" (by design).
+
+### Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| "App not installed" | An older build signed with another key is installed: uninstall it first. |
+| First sign-in spins for up to a minute | The Render server was asleep; it answers once awake. |
+| "The server took too long to answer" | Server still waking or down: check `https://mdesk-backend.onrender.com/api/health` in a browser. |
+| "This server doesn't support the mobile app yet" after a correct password | The backend doesn't have the mobile auth change deployed yet (see above). |
+| Screenshots are black | Intended: release builds block screen capture (FLAG_SECURE). |
+| No push notifications | The build had no `google-services.json`, or the backend has no `FCM_SERVICE_ACCOUNT_JSON`. |
 
 Push (FCM): put the Firebase project's `google-services.json` in the repo root (gitignored), or for EAS upload it as a file
 environment variable named `GOOGLE_SERVICES_JSON`. The backend needs `FCM_SERVICE_ACCOUNT_JSON`.
 
-Android App Links: the reset link `https://mdesk.manikstu.in/login/reset-password#token=…` opens the app once the web server
+Android App Links: the reset link `https://<EXPO_PUBLIC_WEB_BASE_URL host>/login/reset-password?token=…` (host taken from
+`EXPO_PUBLIC_WEB_BASE_URL` by `app.config.js`) opens the app once the web server
 serves `/.well-known/assetlinks.json` with this package name and the signing certificate's SHA-256
 (`eas credentials` shows it).
 
