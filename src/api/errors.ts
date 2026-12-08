@@ -6,6 +6,8 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     message: string,
+    /** Extra fields the server adds: `reason` on a 401 (why the session ended), `remaining` on a failed sign-in. */
+    public extra: { reason?: string; remaining?: number } = {},
   ) {
     super(message);
     this.name = "ApiError";
@@ -15,7 +17,13 @@ export class ApiError extends Error {
   }
 }
 
-type ProblemBody = { code?: string; detail?: string; error?: { code?: string; message?: string } };
+type ProblemBody = {
+  code?: string;
+  detail?: string;
+  reason?: string;
+  remaining?: number;
+  error?: { code?: string; message?: string; reason?: string; remaining?: number };
+};
 
 export function toApiError(e: unknown): ApiError {
   if (e instanceof ApiError) return e;
@@ -31,7 +39,12 @@ export function toApiError(e: unknown): ApiError {
     const body = (e.response.data ?? {}) as ProblemBody;
     const code = body.code ?? body.error?.code ?? `HTTP_${e.response.status}`;
     const message = body.detail ?? body.error?.message ?? defaultMessage(e.response.status);
-    return new ApiError(e.response.status, code, message);
+    const reason = body.reason ?? body.error?.reason;
+    const remaining = body.remaining ?? body.error?.remaining;
+    return new ApiError(e.response.status, code, message, {
+      ...(typeof reason === "string" && { reason }),
+      ...(typeof remaining === "number" && { remaining }),
+    });
   }
   if (e instanceof Error) return new ApiError(0, "CLIENT", e.message);
   return new ApiError(0, "CLIENT", "Something went wrong");

@@ -7,10 +7,11 @@ import { auditApi, errorMessage, qk, type AuditFilters } from "@/api";
 import { downloadAndShare } from "@/api/files";
 import {
   AppBar,
+  ExportFormatPicker,
+  type ExportFormat,
   Banner,
   BottomSheet,
   Button,
-  Card,
   EmptyState,
   ErrorState,
   IconButton,
@@ -394,10 +395,13 @@ function ExportSheet({
   periodLabel: string;
 }) {
   const [busy, setBusy] = useState(false);
+  const [format, setFormat] = useState<ExportFormat>("csv");
   async function run() {
     setBusy(true);
     try {
-      await downloadAndShare("/audit/export", { ...filters }, `audit-log-${istDayKey(Date.now())}.csv`, "text/csv");
+      const day = istDayKey(Date.now());
+      if (format === "pdf") await downloadAndShare("/audit/export", { ...filters, format: "pdf" }, `audit-log-${day}.pdf`, "application/pdf");
+      else await downloadAndShare("/audit/export", { ...filters }, `audit-log-${day}.csv`, "text/csv");
       onClose();
     } catch (e) {
       toast.error(errorMessage(e));
@@ -413,14 +417,12 @@ function ExportSheet({
       subtitle={`${SECTION_LONG[section]} · ${periodLabel} · ${formatCount(count)} events`}
       footer={<Button label="Export & share" icon={Download} onPress={run} loading={busy} style={{ flex: 1 }} testID="audit-export-share" />}
     >
-      <Card style={{ borderColor: colors.primary500, backgroundColor: colors.primary50 }}>
-        <Text variant="bodyStrong">CSV (Excel)</Text>
-        <Text variant="caption">All columns, one row per event (up to 10,000)</Text>
-      </Card>
-      <Card style={{ opacity: 0.5 }}>
-        <Text variant="bodyStrong">PDF report</Text>
-        <Text variant="caption">Not available from the server yet</Text>
-      </Card>
+      <ExportFormatPicker
+        value={format}
+        onChange={setFormat}
+        csvCaption="All columns, one row per event (up to 10,000)"
+        pdfCaption="Printable report, newest 2,000 events"
+      />
       <Banner tone="amber">This export will be recorded in the audit log.</Banner>
     </BottomSheet>
   );

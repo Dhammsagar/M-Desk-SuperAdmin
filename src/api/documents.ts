@@ -2,7 +2,17 @@ import { z } from "zod";
 import { documentDetailSchema, documentListSchema, anyOk, type DocStatus, type Level } from "@/types/api";
 import { get, http, send, unwrap } from "./client";
 
-export type DocFilters = { q?: string; status?: DocStatus; departmentId?: string };
+export type DocFilters = {
+  q?: string;
+  status?: DocStatus;
+  departmentId?: string;
+  /** One or more levels, comma-separated (L3,L4). */
+  confidentiality?: string;
+};
+
+/** Documents per page in the register (G-01). The server allows up to 100. */
+export const DOCUMENT_PAGE_SIZE = 30;
+
 export type UploadFile = { uri: string; name: string; mimeType: string; size: number };
 
 /** Server limit (API_CONTRACT §6.9): 10 MB, type decided by extension. */
@@ -30,6 +40,8 @@ const multipart = { headers: { "Content-Type": "multipart/form-data" }, timeout:
 
 export const documentsApi = {
   list: (f: DocFilters) => get("/documents", documentListSchema, f),
+  /** One page of the register, newest first, with the total and per-status counts. */
+  page: (f: DocFilters, page = 1) => get("/documents", documentListSchema, { ...f, page, pageSize: DOCUMENT_PAGE_SIZE }),
   detail: (id: string) => get(`/documents/${encodeURIComponent(id)}/detail`, documentDetailSchema),
   setStatus: (id: string, status: DocStatus) => send("patch", `/documents/${encodeURIComponent(id)}/status`, anyOk, { status }),
   upload: async (meta: { title: string; departmentId: string; confidentiality: Level }, file: UploadFile) => {

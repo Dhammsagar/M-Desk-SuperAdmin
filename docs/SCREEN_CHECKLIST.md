@@ -7,7 +7,7 @@ Status:
 - **Done**: built as designed.
 - **Done\***: built, with a limit noted. Each limit traces to a backend gap in [API_CONTRACT.md §7](API_CONTRACT.md#7-gaps) or an open decision.
 
-Summary: **86 / 86 screens built**: 73 Done, 13 Done\* (limits listed). No screen is missing.
+Summary: **86 / 86 screens built**: 81 Done, 5 Done\* (limits listed). No screen is missing.
 
 ## A · Launch & sign-in (12)
 
@@ -16,14 +16,14 @@ Summary: **86 / 86 screens built**: 73 Done, 13 Done\* (limits listed). No scree
 | A-01 | Splash | `index.tsx` (+ native splash, `_layout.tsx`) | Done |
 | A-02 | Sign in · email & password | `(auth)/sign-in.tsx` | Done |
 | A-03 | Sign in · mobile OTP | `(auth)/sign-in.tsx` (tab) | Done\*: SMS code fills through Android keyboard autofill (`sms-otp`); the SMS Retriever API (zero-tap) needs a server hash in the SMS text |
-| A-04 | Wrong password | `(auth)/sign-in.tsx` (banner) | Done\*: "N tries left" not shown; the server returns one generic answer (G-18) |
+| A-04 | Wrong password | `(auth)/sign-in.tsx` (banner) | Done ("N tries left" from the server, G-18) |
 | A-05 | Forgot password | `(auth)/forgot-password.tsx` | Done |
 | A-06 | Check your email | `(auth)/check-email.tsx` | Done |
 | A-07 | Set a new password · first sign-in | `(auth)/set-password.tsx`, `login/reset-password.tsx` (reset link) | Done |
 | A-08 | Password saved | `(auth)/password-saved.tsx` | Done |
-| A-09 | Not a Super Admin | `(auth)/not-super-admin.tsx` | Done\*: the refusal isn't audited as its own event on the server (G-19); the server logs the sign-in and logout |
+| A-09 | Not a Super Admin | `(auth)/not-super-admin.tsx` | Done (the refusal is audited as `MOBILE_ROLE_REFUSED`, G-19) |
 | A-10 | App lock · fingerprint | overlay `features/auth/LockOverlay.tsx` (root layout) | Done |
-| A-11 | Signed out · session ended | `(auth)/signed-out.tsx` | Done\*: the exact reason (disabled / revoked / idle) isn't sent by the server (G-20) |
+| A-11 | Signed out · session ended | `(auth)/signed-out.tsx` | Done (the server says why the session ended: expired, account disabled or removed, password changed, or signed out elsewhere; G-20) |
 | A-12 | No internet | overlay `features/auth/OfflineOverlay.tsx` (root layout) | Done |
 
 ## B · Home & navigation (11)
@@ -72,9 +72,9 @@ Summary: **86 / 86 screens built**: 73 Done, 13 Done\* (limits listed). No scree
 
 | ID | Screen | Route file | Status |
 |---|---|---|---|
-| E-01 | Users | `(app)/(tabs)/users.tsx` | Done\*: the directory comes in one response; filters and paging run on the phone (G-12) |
+| E-01 | Users | `(app)/(tabs)/users.tsx` | Done (search, filters and paging on the server; stat tiles from whole-directory counts, G-12) |
 | E-02 | Filter users | `(app)/(tabs)/users.tsx` (sheet) | Done |
-| E-03 | Roles | `(app)/(tabs)/users.tsx` (segment) | Done (descriptions copied from the web, G-13) |
+| E-03 | Roles | `(app)/(tabs)/users.tsx` (segment) | Done (descriptions copied from the web, G-13; people per role counted by the server) |
 | E-04 | Permission grants | `(app)/(tabs)/users.tsx` (segment) | Done |
 | E-05 | User · profile & departments | `(app)/users/[id].tsx` | Done |
 | E-06 | User · permissions & account | `(app)/users/[id].tsx` | Done |
@@ -105,14 +105,14 @@ Summary: **86 / 86 screens built**: 73 Done, 13 Done\* (limits listed). No scree
 
 | ID | Screen | Route file | Status |
 |---|---|---|---|
-| G-01 | Documents register | `(app)/documents/index.tsx` | Done\*: newest 100 per query (server cap, G-12) |
-| G-02 | Filters | `(app)/documents/index.tsx` (sheet) | Done (confidentiality filtered on the phone, G-12) |
+| G-01 | Documents register | `(app)/documents/index.tsx` | Done (30 per page with infinite scroll; total and per-status counts from the server, G-12) |
+| G-02 | Filters | `(app)/documents/index.tsx` (sheet) | Done (confidentiality filtered on the server, G-12) |
 | G-03 | Document detail | `(app)/documents/[id]/index.tsx`, preview `(app)/documents/[id]/view.tsx` | Done\*: images and text preview in the app; PDF / Office open via the share sheet; L4 PDFs can't be shown on the phone yet |
 | G-04 | Version history | `(app)/documents/[id]/versions.tsx` | Done |
 | G-05 | Upload a document | `(app)/documents/upload.tsx` | Done |
 | G-06 | Upload a new version | `(app)/documents/[id]/new-version.tsx` | Done (Published → Revised on the server) |
 | G-07 | In review · chain running | `(app)/documents/[id]/index.tsx` | Done |
-| G-08 | Export the register | `(app)/documents/index.tsx` (sheet) | Done\*: CSV only; PDF waits on the server (G-16) |
+| G-08 | Export the register | `(app)/documents/index.tsx` (sheet) | Done (CSV or PDF, G-16) |
 
 ## H · Audit Logs (4)
 
@@ -120,8 +120,8 @@ Summary: **86 / 86 screens built**: 73 Done, 13 Done\* (limits listed). No scree
 |---|---|---|---|
 | H-01 | Audit list | `(app)/audit/index.tsx` | Done |
 | H-02 | Filters | `(app)/audit/index.tsx` (sheet) | Done |
-| H-03 | Entry detail | `(app)/audit/[id].tsx` | Done\*: opens from the list (no single-event endpoint); device recorded on sign-in rows |
-| H-04 | Export audit report | `(app)/audit/index.tsx` (sheet) | Done (CSV; PDF waits on the server, G-16) |
+| H-03 | Entry detail | `(app)/audit/[id].tsx` | Done (`GET /api/audit/:id` when the entry isn't already loaded; device recorded on sign-in rows) |
+| H-04 | Export audit report | `(app)/audit/index.tsx` (sheet) | Done (CSV or PDF; the PDF holds the newest 2,000 rows, G-16) |
 
 ## J · System Settings (8)
 
@@ -134,7 +134,7 @@ Summary: **86 / 86 screens built**: 73 Done, 13 Done\* (limits listed). No scree
 | J-05 | Test connection · failed | `(app)/settings/senders.tsx` / `sender.tsx` (sheet) | Done |
 | J-06 | Send a test email | `(app)/settings/senders.tsx` (sheet) | Done |
 | J-07 | Email routing | `(app)/settings/routing.tsx` | Done |
-| J-08 | Email activity | `(app)/settings/activity.tsx` | Done\*: latest 25 emails and 10 failures (no paged activity API, G-17) |
+| J-08 | Email activity | `(app)/settings/activity.tsx` | Done (paged activity with Failed / All / Queued tabs; recipients masked by the server, G-17) |
 
 ## K · My account & app (4)
 

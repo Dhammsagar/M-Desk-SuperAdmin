@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Ban,
   CheckCircle2,
@@ -490,30 +490,44 @@ export function RoutingScreen() {
   );
 }
 
-/* J-08 */
+/* J-08: every email, paged from the server (gap G-17); recipients arrive masked. */
+const ACTIVITY_TABS = { failed: "FAILED,BOUNCED", all: "", queued: "QUEUED,SENDING,RETRY_SCHEDULED" } as const;
+type ActivityTab = keyof typeof ACTIVITY_TABS;
+
+function useActivity(tab: ActivityTab) {
+  return useInfiniteQuery({
+    queryKey: qk.emailActivity(ACTIVITY_TABS[tab]),
+    queryFn: ({ pageParam }) => settingsApi.activity(ACTIVITY_TABS[tab] || undefined, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.page * last.pageSize < last.total ? last.page + 1 : undefined),
+  });
+}
+
 export function ActivityScreen() {
   const params = useLocalSearchParams<{ tab?: string }>();
-  const q = useOverview();
-  const [tab, setTab] = useState<"failed" | "all" | "queued">(params.tab === "queued" || params.tab === "all" ? params.tab : "failed");
+  const [tab, setTab] = useState<ActivityTab>(params.tab === "queued" || params.tab === "all" ? params.tab : "failed");
+  const q = useActivity(tab);
+  // Tab counts: the first page of each list carries its total.
+  const failedTotal = useActivity("failed").data?.pages[0]?.total;
+  const queuedTotal = useActivity("queued").data?.pages[0]?.total;
+  const rows = q.data?.pages.flatMap((p) => p.activity) ?? [];
+  const total = q.data?.pages[0]?.total ?? 0;
   if (q.isLoading) return <Loading title="Email activity" />;
-  const o = q.data;
-  if (!o)
+  if (q.isError && !q.data)
     return (
       <Screen>
         <AppBar title="Email activity" back />
         <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />
       </Screen>
     );
-  const queued = o.recentActivity.filter((e) => ["QUEUED", "SENDING", "RETRY_SCHEDULED"].includes(e.status));
-  const rows = tab === "failed" ? o.recentFailed : tab === "queued" ? queued : o.recentActivity;
   return (
     <Screen>
       <AppBar title="Email activity" subtitle="System Settings" back right={<IconButton icon={RefreshCw} label="Refresh" onPress={() => void q.refetch()} />} />
       <Body refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
         <View style={{ flexDirection: "row", gap: 8 }}>
-          <Chip label="Failed" count={o.recentFailed.length} selected={tab === "failed"} onPress={() => setTab("failed")} />
+          <Chip label="Failed" count={failedTotal} selected={tab === "failed"} onPress={() => setTab("failed")} />
           <Chip label="All" selected={tab === "all"} onPress={() => setTab("all")} />
-          <Chip label="Queued" count={queued.length} selected={tab === "queued"} onPress={() => setTab("queued")} />
+          <Chip label="Queued" count={queuedTotal} selected={tab === "queued"} onPress={() => setTab("queued")} />
         </View>
         {rows.length === 0 ? (
           <EmptyState
@@ -542,8 +556,18 @@ export function ActivityScreen() {
             ))}
           </Card>
         )}
+        {q.hasNextPage ? (
+          <Button
+            label={`Show more (${formatCount(total - rows.length)} older)`}
+            variant="secondary"
+            onPress={() => void q.fetchNextPage()}
+            loading={q.isFetchingNextPage}
+            testID="email-more"
+          />
+        ) : null}
         <Text variant="caption">
-          Latest 25 emails and 10 failures. Retries are automatic; there is no manual resend from the phone. Failed emails also raise Email delivery alerts.
+          {formatCount(total)} {total === 1 ? "email" : "emails"} in this list. Retries are automatic; there is no manual resend from the phone. Failed emails
+          also raise Email delivery alerts.
         </Text>
       </Body>
     </Screen>

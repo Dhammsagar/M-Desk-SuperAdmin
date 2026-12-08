@@ -56,10 +56,10 @@ export function NotSuperAdminScreen() {
 const REASON: Record<SignOutReason, string> = {
   manual: "you signed out.",
   expired: "the session expired.",
-  revoked: "the session was ended on the server (signed out from another device, the password changed, or the account was disabled).",
-  disabled: "the account was disabled.",
+  revoked: "the session was ended on the server, for example by signing out on another device.",
+  disabled: "this account was disabled or removed by an administrator.",
   notSuperAdmin: "this account is not a Super Admin.",
-  passwordChanged: "the password was changed.",
+  passwordChanged: "the password of this account was changed, so every device was signed out.",
   unknown: "the session ended.",
 };
 

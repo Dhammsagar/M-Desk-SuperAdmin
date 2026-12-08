@@ -11,8 +11,12 @@ export const authApi = {
   sendOtp: (phone: string) => send("post", "/auth/otp/send", z.looseObject({ sent: z.boolean() }), { phone }, auth),
   verifyOtp: (phone: string, otp: string) => send("post", "/auth/otp/verify", signInSchema, { phone, otp }, auth),
   /** Ends the session the token names. `token` lets the app end a session it is replacing. */
-  logout: async (token?: string) => {
-    const res = await http.post("/auth/logout", null, { skipAuthHandling: true, headers: token ? { Authorization: `Bearer ${token}` } : undefined });
+  /** `reason` MOBILE_ROLE_REFUSED: the role gate (A-09) is ending the session; the server audits it. */
+  logout: async (token?: string, reason?: "MOBILE_ROLE_REFUSED") => {
+    const res = await http.post("/auth/logout", reason ? { reason } : null, {
+      skipAuthHandling: true,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     return unwrap(anyOk, res.data, "/auth/logout");
   },
   forgotPassword: (email: string) => send("post", "/auth/forgot-password", z.looseObject({ message: z.string() }), { email }, auth),

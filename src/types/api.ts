@@ -297,6 +297,14 @@ export const directorySchema = z.looseObject({
   departments: z.array(z.looseObject({ id, number: z.number(), name: z.string() })),
   users: z.array(userSchema),
   grants: z.array(grantSchema),
+  /** People per role over the whole directory (E-03). Newer servers only. */
+  roleCounts: z.record(z.string(), z.number()).optional(),
+  /** Whole-directory counts for the stat tiles (E-01). ACTIVE excludes pending invites. */
+  statusCounts: z.looseObject({ ACTIVE: z.number(), DISABLED: z.number(), INVITE_PENDING: z.number() }).optional(),
+  /** Users matching the filters; with page/pageSize when the list was asked for in pages (G-12). */
+  total: z.number().optional(),
+  page: z.number().optional(),
+  pageSize: z.number().optional(),
 });
 export type Directory = z.infer<typeof directorySchema>;
 
@@ -347,6 +355,11 @@ export const documentListSchema = z.looseObject({
   documents: z.array(documentSchema),
   departments: z.array(departmentSchema),
   uploadDepartments: z.array(departmentSchema),
+  // Paging and per-status counts (gap G-12). Optional: older servers send the newest 100 only.
+  total: z.number().optional(),
+  page: z.number().optional(),
+  pageSize: z.number().optional(),
+  counts: z.record(z.string(), z.number()).optional(),
 });
 export type DocumentList = z.infer<typeof documentListSchema>;
 
@@ -451,6 +464,14 @@ export const emailLogSchema = z.looseObject({
   updatedAt: date,
 });
 export type EmailLog = z.infer<typeof emailLogSchema>;
+
+/** GET /api/admin/email/activity (gap G-17): every email, paged, recipients masked by the server. */
+export const emailActivitySchema = z.looseObject({
+  activity: z.array(emailLogSchema),
+  total: z.number(),
+  page: z.number(),
+  pageSize: z.number(),
+});
 
 export const emailOverviewSchema = z.looseObject({
   keyConfigured: z.boolean(),

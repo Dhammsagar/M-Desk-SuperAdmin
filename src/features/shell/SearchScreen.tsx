@@ -23,6 +23,7 @@ import {
   Text,
 } from "@/components";
 import { onWipe } from "@/features/auth/controller";
+import { useDebounced } from "@/hooks/useDebounced";
 import { colors, spacing } from "@/theme";
 import { roleLabel } from "@/utils/text";
 
@@ -34,15 +35,6 @@ const useRecent = create<{ items: string[]; add: (q: string) => void }>((set) =>
 onWipe(() => useRecent.setState({ items: [] }));
 
 type Tab = "all" | "documents" | "users" | "workflows" | "departments";
-
-function useDebounced(value: string, ms = 350) {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), ms);
-    return () => clearTimeout(t);
-  }, [value, ms]);
-  return v;
-}
 
 /**
  * B-09: documents, users, workflows, departments, grouped, with counts per tab. Everything listed was

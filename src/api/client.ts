@@ -105,7 +105,7 @@ export function createClient(baseURL = `${API_BASE_URL}/api`, opts: { serverSlee
       if (err.code === "OFFLINE") handlers.onOffline();
       else if (e.response) handlers.onOnline();
       if (!skip) {
-        if (err.status === 401) handlers.onUnauthorized(err.code);
+        if (err.status === 401) handlers.onUnauthorized(err.extra.reason ?? err.code);
         else if (err.status === 403 && err.code === "PASSWORD_CHANGE_REQUIRED") handlers.onPasswordChangeRequired();
         // 403 is shown, never interpreted: the phone does not guess roles (Step 4 rule).
         else if (err.status === 403) handlers.onForbidden(err.message);

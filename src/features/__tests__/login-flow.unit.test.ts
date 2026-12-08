@@ -13,7 +13,7 @@ jest.mock("@/components/Toast", () => ({ toast: { success: jest.fn(), error: jes
 
 import { tokenStore } from "@/api/token";
 import { queryClient } from "@/api/query";
-import { bootstrap, completeFirstPassword, signInWithPassword, signOut } from "@/features/auth/controller";
+import { bootstrap, completeFirstPassword, signInWithPassword, signOut, signOutReason } from "@/features/auth/controller";
 import { useSession } from "@/store/session";
 
 const BASE = "http://api.test/api";
@@ -88,10 +88,14 @@ describe("sign in (A-02 → shell gate → Home)", () => {
   });
 
   it("not a Super Admin: session ended on the server and wiped here (A-09)", async () => {
+    let logoutBody: unknown;
     server.use(
       mswHttp.post(`${BASE}/auth/login`, () => signIn({ role: "OFFICER" })),
       mswHttp.get(`${BASE}/shell`, () => shell("OFFICER")),
-      mswHttp.post(`${BASE}/auth/logout`, () => HttpResponse.json({ data: { loggedOut: true } })),
+      mswHttp.post(`${BASE}/auth/logout`, async ({ request }) => {
+        logoutBody = await request.json();
+        return HttpResponse.json({ data: { loggedOut: true } });
+      }),
     );
     await signInWithPassword("priyanka.jena@manikstu.local", "Mdesk2026", true);
     const s = useSession.getState();
@@ -99,7 +103,19 @@ describe("sign in (A-02 → shell gate → Home)", () => {
     expect(s.refused).toEqual({ email: "sa@manikstu.local", role: "OFFICER" });
     expect(s.user).toBeNull();
     expect(tokenStore.get()).toBeNull();
-    expect(calls.find((c) => c.path === "/api/auth/logout")?.auth).toBe(`Bearer ${TOKEN}`);
+    const logout = calls.find((c) => c.path === "/api/auth/logout");
+    expect(logout?.auth).toBe(`Bearer ${TOKEN}`);
+    // The refusal is audited on the server as its own event (G-19).
+    expect(logoutBody).toEqual({ reason: "MOBILE_ROLE_REFUSED" });
+  });
+
+  it("a 401's reason picks the A-11 text (G-20)", () => {
+    expect(signOutReason("SESSION_EXPIRED")).toBe("expired");
+    expect(signOutReason("ACCOUNT_DISABLED")).toBe("disabled");
+    expect(signOutReason("ACCOUNT_REMOVED")).toBe("disabled");
+    expect(signOutReason("PASSWORD_CHANGED")).toBe("passwordChanged");
+    expect(signOutReason("SESSION_ENDED")).toBe("revoked");
+    expect(signOutReason("UNAUTHENTICATED")).toBe("revoked"); // older servers
   });
 
   it("a role kept on the phone is never trusted: the shell answer wins", async () => {

@@ -2,10 +2,20 @@ import { z } from "zod";
 import { directorySchema, userDetailSchema, anyOk, type Action } from "@/types/api";
 import { get, send } from "./client";
 
+/** Server-side filters for the users list (E-01, G-12). */
+export type UserQuery = { q?: string; role?: string; status?: "ACTIVE" | "DISABLED" | "INVITE_PENDING"; departmentId?: string };
+
+/** Users per page in E-01. The server allows up to 200. */
+export const USERS_PAGE_SIZE = 30;
+
 export type GrantInput = { userId: string; departmentId: string; action: Action | "ALL"; reason: string; expiresAt?: string; namedL4?: boolean };
 
 export const usersApi = {
   directory: () => get("/users", directorySchema),
+  /** Roles, departments, grants and the whole-directory counts, with one user instead of all of them. */
+  summary: () => get("/users", directorySchema, { page: 1, pageSize: 1 }),
+  /** One page of users matching the filters, oldest account first. pageSize 1 is a cheap count. */
+  page: (f: UserQuery, page = 1, pageSize = USERS_PAGE_SIZE) => get("/users", directorySchema, { ...f, page, pageSize }),
   /** One account with history counts (backend G-11). */
   detail: (id: string) => get(`/users/${encodeURIComponent(id)}`, userDetailSchema),
   create: (input: { name: string; email: string; roleName: string }) =>

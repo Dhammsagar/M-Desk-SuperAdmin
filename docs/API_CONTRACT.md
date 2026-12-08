@@ -762,8 +762,17 @@ Body `{ policy: "ENVIRONMENT" | "FAIL" }`. 200 `{ policy }`.
 > alerts) and G-05, G-06, G-08, G-10, G-11, G-22, G-23, G-25 (`GET /api/search`, notification
 > `targetType`/`targetId`, `GET /api/workflows/:id` with `atMyTier`, Command Centre `register` and
 > `documents`, `GET /api/users/:id` with history counts, device on sign-in audit rows, dashboard
-> `openApprovals`, Published → Revised on a new version). Still open: G-07 (uses targets now), G-09,
-> G-12 to G-20, G-21 (app workaround), G-24 (web config).
+> `openApprovals`, Published → Revised on a new version). Also done on that branch: G-09 (422
+> `PASSWORD_REUSED`), G-12 (`page`/`pageSize` and filters on `/api/documents` with `confidentiality`
+> list, `total` and status `counts`; on `/api/users` with `q`, `role`, `status` incl. `INVITE_PENDING`,
+> `departmentId`, `total`, `roleCounts`, `statusCounts`), G-13 counts, G-16 (`?format=pdf` on
+> `/api/documents/export` and `/api/audit/export`), `GET /api/audit/:id`, G-17 (409 `SENDER_IN_USE`,
+> `GET /api/admin/email/activity?status=&page=&pageSize=` with masked recipients), G-18 (`remaining`
+> on the 403), G-19 (logout `{ reason: "MOBILE_ROLE_REFUSED" }` → audit row), G-20 (401 `reason`:
+> `SESSION_EXPIRED`, `ACCOUNT_DISABLED`, `ACCOUNT_REMOVED`, `PASSWORD_CHANGED`, else revoked; session
+> length under OD-12 still open). Still open: G-07 (uses targets now), G-12 for `/api/workflows/desk`,
+> G-14, G-15 (no Project Master), G-21 (app workaround), G-24 (web config), and in-app L4 PDF
+> viewing on G-03 (needs a page renderer on the server or a native PDF view).
 
 What the designs need that the backend does not provide. **Blocking** = the screen can't work
 as designed without a backend change. **Workaround** = the app can ship with a client-side

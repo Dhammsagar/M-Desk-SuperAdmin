@@ -88,6 +88,45 @@ describe("F-02 one request, E-15 history", () => {
   });
 });
 
+describe("E-01 users list filtered and paged on the server (G-12)", () => {
+  const directory = (extra: object) => ({
+    data: { isSuperAdmin: true, currentUserId: "me", roles: ["OFFICER"], departments: [], users: [], grants: [], ...extra },
+  });
+
+  it("sends only the filters that are set, with the page; reads the totals", async () => {
+    let params: Record<string, string> = {};
+    server.use(
+      mswHttp.get(`${BASE}/users`, ({ request }) => {
+        params = Object.fromEntries(new URL(request.url).searchParams);
+        return HttpResponse.json(directory({ total: 41, page: 2, pageSize: 30, roleCounts: { OFFICER: 40 } }));
+      }),
+    );
+    const r = await usersApi.page({ q: "priya", status: "INVITE_PENDING", departmentId: undefined }, 2);
+    expect(params).toEqual({ q: "priya", status: "INVITE_PENDING", page: "2", pageSize: "30" });
+    expect(r).toMatchObject({ total: 41, page: 2, pageSize: 30, roleCounts: { OFFICER: 40 } });
+  });
+
+  it("the header asks for one user and the whole-directory counts", async () => {
+    let params: Record<string, string> = {};
+    server.use(
+      mswHttp.get(`${BASE}/users`, ({ request }) => {
+        params = Object.fromEntries(new URL(request.url).searchParams);
+        return HttpResponse.json(directory({ total: 41, statusCounts: { ACTIVE: 35, DISABLED: 2, INVITE_PENDING: 4 } }));
+      }),
+    );
+    const s = await usersApi.summary();
+    expect(params).toEqual({ page: "1", pageSize: "1" });
+    expect(s.statusCounts).toEqual({ ACTIVE: 35, DISABLED: 2, INVITE_PENDING: 4 });
+  });
+
+  it("an older server without counts still parses (the screen then filters on the phone)", async () => {
+    server.use(mswHttp.get(`${BASE}/users`, () => HttpResponse.json(directory({}))));
+    const s = await usersApi.summary();
+    expect(s.statusCounts).toBeUndefined();
+    expect(s.total).toBeUndefined();
+  });
+});
+
 describe("B-10 / B-11 open the exact record (G-06)", () => {
   it("notifications with a target open it; without, their section", () => {
     expect(routeForNotification({ link: "/workflows", targetType: "WorkflowInstance", targetId: "w1" })).toBe("/workflows/w1");

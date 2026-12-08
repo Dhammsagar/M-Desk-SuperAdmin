@@ -65,7 +65,7 @@ function PasswordForm({ initialEmail }: { initialEmail: string }) {
   const [password, setPassword] = useState("");
   const [keep, setKeep] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{ text: string; throttled: boolean } | null>(null);
+  const [error, setError] = useState<{ text: string; throttled: boolean; remaining?: number } | null>(null);
   const pwRef = useRef<TextInputRef>(null);
   const valid = /\S+@\S+\.\S+/.test(email.trim()) && password.length > 0;
 
@@ -81,6 +81,9 @@ function PasswordForm({ initialEmail }: { initialEmail: string }) {
       setError({
         throttled: err.status === 429,
         text: err.status === 403 ? "Email or password is wrong." : err.message,
+        // Tries left for this email before the pause (G-18). The server counts it the same way for
+        // every email, so it says nothing about whether the account exists.
+        remaining: err.status === 403 ? err.extra.remaining : undefined,
       });
       setPassword("");
     } finally {
@@ -94,7 +97,13 @@ function PasswordForm({ initialEmail }: { initialEmail: string }) {
         <Banner tone="red" testID="signin-error" title={error.text}>
           <View style={{ gap: 4 }}>
             <Text variant="caption" color={colors.dangerDark}>
-              {error.throttled ? "Sign-in is paused for this account. Try again later." : "Repeated failures pause sign-in for this account."}
+              {error.throttled
+                ? "Sign-in is paused for this account. Try again later."
+                : error.remaining !== undefined
+                  ? error.remaining === 0
+                    ? "No tries left. Sign-in is paused for this account for 15 minutes."
+                    : `${error.remaining} ${error.remaining === 1 ? "try" : "tries"} left before sign-in is paused for 15 minutes.`
+                  : "Repeated failures pause sign-in for this account."}
             </Text>
             <DecisionTag id="OD-12" />
           </View>

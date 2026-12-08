@@ -26,9 +26,9 @@ const store = () => useSession.getState();
 
 let ending = false;
 configureApiHandlers({
-  onUnauthorized: (code) => {
+  onUnauthorized: (reason) => {
     if (!tokenStore.get() || ending) return;
-    void endSession(code === "UNAUTHENTICATED" ? "revoked" : "expired");
+    void endSession(signOutReason(reason));
   },
   onForbidden: (message) => toast.error(message || "You're not allowed to do that."),
   onPasswordChangeRequired: () => store().set({ phase: "mustChangePassword" }),
@@ -39,6 +39,24 @@ configureApiHandlers({
     if (store().offline) store().set({ offline: false });
   },
 });
+
+/**
+ * The server's 401 `reason` (G-20) → what A-11 shows. Older servers send only the code
+ * UNAUTHENTICATED, which stays "ended on the server".
+ */
+export function signOutReason(reason: string): SignOutReason {
+  switch (reason) {
+    case "SESSION_EXPIRED":
+      return "expired";
+    case "ACCOUNT_DISABLED":
+    case "ACCOUNT_REMOVED":
+      return "disabled";
+    case "PASSWORD_CHANGED":
+      return "passwordChanged";
+    default:
+      return "revoked";
+  }
+}
 
 /* ───────── boot ───────── */
 
@@ -234,7 +252,7 @@ export async function endSession(reason: SignOutReason) {
 async function refuse(email: string, role: string) {
   ending = true;
   try {
-    await authApi.logout().catch(() => {});
+    await authApi.logout(undefined, "MOBILE_ROLE_REFUSED").catch(() => {});
     await wipe();
     store().reset({ phase: "notSuperAdmin", refused: { email, role } });
   } finally {

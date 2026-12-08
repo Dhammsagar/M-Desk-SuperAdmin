@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { FlatList, RefreshControl, ScrollView, View } from "react-native";
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { useQueries } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { Download, FileText, Upload } from "lucide-react-native";
-import { dashboardApi, documentsApi, errorMessage, qk } from "@/api";
+import { documentsApi, errorMessage, qk } from "@/api";
 import { downloadAndShare } from "@/api/files";
 import {
   AppBar,
@@ -16,6 +16,8 @@ import {
   ConfidentialityChip,
   EmptyState,
   ErrorState,
+  ExportFormatPicker,
+  type ExportFormat,
   FAB,
   FilterButton,
   IconButton,
@@ -49,7 +51,8 @@ export default function DocumentsScreen() {
   const levels = (params.levels ?? "").split(",").filter((l): l is Level => LEVELS.includes(l as Level));
   const [search, setSearch] = useState(params.q ?? "");
   const [sheet, setSheet] = useState<null | "filter" | "export">(null);
-  const filters = { q: params.q || undefined, status, departmentId };
+  // Every filter runs on the server, so paging, counts and the export all agree (G-12).
+  const filters = { q: params.q || undefined, status, departmentId, confidentiality: levels.length ? levels.join(",") : undefined };
 
   // Debounced title search → route param (so Back and deep links keep it).
   useEffect(() => {
@@ -59,21 +62,24 @@ export default function DocumentsScreen() {
     return () => clearTimeout(t);
   }, [search, params.q]);
 
-  const [list, dash] = useQueries({
-    queries: [
-      { queryKey: qk.documents(filters), queryFn: () => documentsApi.list(filters) },
-      { queryKey: qk.dashboard, queryFn: dashboardApi.dashboard },
-    ],
+  const list = useInfiniteQuery({
+    queryKey: qk.documents({ ...filters, paged: true }),
+    queryFn: ({ pageParam }) => documentsApi.page(filters, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.total !== undefined && last.page !== undefined && last.pageSize !== undefined && last.page * last.pageSize < last.total ? last.page + 1 : undefined,
   });
-  const docs = (list.data?.documents ?? []).filter((d) => !levels.length || levels.includes(d.confidentiality));
+  const first = list.data?.pages[0];
+  const docs = useMemo(() => list.data?.pages.flatMap((p) => p.documents) ?? [], [list.data]);
+  // Per-status counts for the chips come from the server; they ignore the status filter itself.
   const counts = useMemo(() => {
-    const visible = (dash.data?.documents ?? []).filter((d) => !departmentId || d.departmentId === departmentId);
-    const m: Record<string, number> = { all: visible.length };
-    for (const d of visible) m[d.status] = (m[d.status] ?? 0) + 1;
+    const m: Record<string, number> = { ...(first?.counts ?? {}) };
+    m.all = first?.counts ? Object.values(first.counts).reduce((n, x) => n + x, 0) : (first?.total ?? docs.length);
     return m;
-  }, [dash.data, departmentId]);
-  const dept = list.data?.departments.find((d) => d.id === departmentId);
-  const canUpload = (list.data?.uploadDepartments.length ?? 0) > 0;
+  }, [first, docs.length]);
+  const total = first?.total ?? docs.length;
+  const dept = first?.departments.find((d) => d.id === departmentId);
+  const canUpload = (first?.uploadDepartments.length ?? 0) > 0;
   const filtersOn = !!(departmentId || levels.length);
 
   return (
@@ -114,6 +120,8 @@ export default function DocumentsScreen() {
         <FlatList
           data={docs}
           keyExtractor={(d) => d.id}
+          onEndReachedThreshold={0.5}
+          onEndReached={() => list.hasNextPage && !list.isFetchingNextPage && void list.fetchNextPage()}
           contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: 96, gap: spacing.sm }}
           refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} tintColor={colors.primary500} />}
           ListEmptyComponent={
@@ -125,9 +133,16 @@ export default function DocumentsScreen() {
             />
           }
           ListFooterComponent={
-            (list.data?.documents.length ?? 0) >= 100 ? (
+            list.isFetchingNextPage ? (
+              <ActivityIndicator color={colors.primary500} style={{ paddingVertical: spacing.md }} />
+            ) : docs.length > 0 && !list.hasNextPage && total > docs.length ? (
+              // Older server without paging: it sends the newest 100 only.
               <Text variant="caption" center>
-                Showing the 100 most recently updated. Narrow the search to find older ones.
+                Showing the {docs.length} most recently updated. Narrow the search to find older ones.
+              </Text>
+            ) : docs.length > 0 ? (
+              <Text variant="caption" center>
+                {formatCount(total)} {total === 1 ? "document" : "documents"}
               </Text>
             ) : undefined
           }
@@ -157,10 +172,10 @@ export default function DocumentsScreen() {
         key={`f-${sheet}`}
         visible={sheet === "filter"}
         onClose={() => setSheet(null)}
-        departments={list.data?.departments ?? []}
+        departments={first?.departments ?? []}
         initial={{ departmentId: departmentId ?? null, status: status ?? null, levels }}
       />
-      <ExportSheet visible={sheet === "export"} onClose={() => setSheet(null)} count={docs.length} filters={filters} levelsOn={levels.length > 0} />
+      <ExportSheet visible={sheet === "export"} onClose={() => setSheet(null)} count={total} filters={filters} />
     </Screen>
   );
 }
@@ -236,19 +251,20 @@ function ExportSheet({
   onClose,
   count,
   filters,
-  levelsOn,
 }: {
   visible: boolean;
   onClose: () => void;
   count: number;
-  filters: { q?: string; status?: string; departmentId?: string };
-  levelsOn: boolean;
+  filters: { q?: string; status?: string; departmentId?: string; confidentiality?: string };
 }) {
   const [busy, setBusy] = useState(false);
+  const [format, setFormat] = useState<ExportFormat>("csv");
   async function run() {
     setBusy(true);
     try {
-      await downloadAndShare("/documents/export", filters, `documents-${istDayKey(Date.now())}.csv`, "text/csv");
+      const day = istDayKey(Date.now());
+      if (format === "pdf") await downloadAndShare("/documents/export", { ...filters, format: "pdf" }, `documents-${day}.pdf`, "application/pdf");
+      else await downloadAndShare("/documents/export", filters, `documents-${day}.csv`, "text/csv");
       onClose();
     } catch (e) {
       toast.error(errorMessage(e));
@@ -264,17 +280,12 @@ function ExportSheet({
       subtitle={`${count} documents · current filters`}
       footer={<Button label="Export & share" icon={Download} onPress={run} loading={busy} style={{ flex: 1 }} testID="export-share" />}
     >
-      <Card style={{ borderColor: colors.primary500, backgroundColor: colors.primary50 }}>
-        <Text variant="bodyStrong">CSV (Excel)</Text>
-        <Text variant="caption">Title, department, level, status, version, dates</Text>
-      </Card>
-      <Card style={{ opacity: 0.5 }}>
-        <Text variant="bodyStrong">PDF</Text>
-        <Text variant="caption">Printable list · not available from the server yet</Text>
-      </Card>
-      {levelsOn ? (
-        <Banner tone="grey">The confidentiality filter is applied on the phone only; the export includes every level for the other filters.</Banner>
-      ) : null}
+      <ExportFormatPicker
+        value={format}
+        onChange={setFormat}
+        csvCaption="Title, department, level, status, version, dates"
+        pdfCaption="Printable table, A4 landscape"
+      />
       <Banner tone="amber">This export is recorded in the audit log with your name and the filters used.</Banner>
       <AuditedNote text="Goes to the share sheet; nothing is saved on the phone" />
     </BottomSheet>

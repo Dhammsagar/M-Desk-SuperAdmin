@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { emailOverviewSchema, senderSchema, smtpTestSchema, anyOk } from "@/types/api";
+import { emailActivitySchema, emailOverviewSchema, senderSchema, smtpTestSchema, anyOk } from "@/types/api";
 import { get, send } from "./client";
 
 export type SenderInput = {
@@ -20,8 +20,13 @@ export type SenderInput = {
 
 const sender = (id: string) => `/admin/email/senders/${encodeURIComponent(id)}`;
 
+/** Emails per page in J-08. */
+export const EMAIL_ACTIVITY_PAGE_SIZE = 30;
+
 export const settingsApi = {
   overview: () => get("/admin/email/overview", emailOverviewSchema),
+  /** J-08: one page of email activity, newest first; `status` may list several, comma-separated. */
+  activity: (status: string | undefined, page = 1) => get("/admin/email/activity", emailActivitySchema, { status, page, pageSize: EMAIL_ACTIVITY_PAGE_SIZE }),
   senders: () => get("/admin/email/senders", z.looseObject({ senders: z.array(senderSchema) })),
   createSender: (input: SenderInput) => send("post", "/admin/email/senders", z.looseObject({ id: z.string() }), input),
   updateSender: (id: string, input: SenderInput) => send("put", sender(id), anyOk, input),

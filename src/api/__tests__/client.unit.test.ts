@@ -85,6 +85,45 @@ describe("interceptor", () => {
     expect(handlers.onForbidden).not.toHaveBeenCalled();
   });
 
+  it("401 with a reason (G-20) → onUnauthorized gets the reason", async () => {
+    server.use(
+      mswHttp.get(`${BASE}/x`, () =>
+        HttpResponse.json(
+          {
+            status: 401,
+            code: "UNAUTHENTICATED",
+            detail: "Not signed in",
+            reason: "ACCOUNT_DISABLED",
+            error: { code: "UNAUTHENTICATED", message: "Not signed in", reason: "ACCOUNT_DISABLED" },
+          },
+          { status: 401 },
+        ),
+      ),
+    );
+    const err = await get("/x", schema).catch((e) => e);
+    expect(err.extra).toEqual({ reason: "ACCOUNT_DISABLED" });
+    expect(handlers.onUnauthorized).toHaveBeenCalledWith("ACCOUNT_DISABLED");
+  });
+
+  it("403 on sign-in carries the tries left (G-18)", async () => {
+    server.use(
+      mswHttp.get(`${BASE}/x`, () =>
+        HttpResponse.json(
+          {
+            status: 403,
+            code: "FORBIDDEN",
+            detail: "Invalid email or password",
+            remaining: 7,
+            error: { code: "FORBIDDEN", message: "Invalid email or password", remaining: 7 },
+          },
+          { status: 403 },
+        ),
+      ),
+    );
+    const err = await get("/x", schema).catch((e) => e);
+    expect(err.extra).toEqual({ remaining: 7 });
+  });
+
   it("403 → 'not allowed' toast with the server's message; nothing assumed about roles", async () => {
     server.use(mswHttp.get(`${BASE}/x`, () => problem(403, "FORBIDDEN", "Super Admin access required")));
     const err = await get("/x", schema).catch((e) => e);

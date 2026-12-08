@@ -1,7 +1,10 @@
 import { ScrollView, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
 import { History, Lock } from "lucide-react-native";
-import { AppBar, Body, Card, EmptyState, KeyValue, Screen, StatusPill, Text } from "@/components";
+import { auditApi, errorMessage, qk, toApiError } from "@/api";
+import { AppBar, Body, Card, EmptyState, ErrorState, KeyValue, Screen, SkeletonList, StatusPill, Text } from "@/components";
+import type { AuditEvent } from "@/types/api";
 import { colors, radius, spacing } from "@/theme";
 import { formatISTFull } from "@/utils/format";
 import { humanize } from "@/utils/text";
@@ -16,19 +19,29 @@ const asObj = (d: unknown): Record<string, unknown> => (d && typeof d === "objec
  */
 export default function AuditEntryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const e = recallEvent(id);
-  if (!e)
-    return (
-      <Screen>
-        <AppBar title="Audit entry" back />
-        <EmptyState
-          tone="grey"
-          icon={History}
-          title="Open this entry from the list"
-          message="Entries open from the Audit Logs list (there's no single-entry link yet)."
-        />
-      </Screen>
-    );
+  // Opened from the list: the row is already in memory. From a link or after a restart: fetched by id.
+  const cached = recallEvent(id);
+  const q = useQuery({ queryKey: qk.auditEntry(id), queryFn: () => auditApi.one(id), enabled: !cached && !!id });
+  const e = cached ?? q.data;
+  if (e) return <EntryView e={e} />;
+  const notFound = q.isError && toApiError(q.error).status === 404;
+  return (
+    <Screen>
+      <AppBar title="Audit entry" back />
+      {q.isLoading ? (
+        <View style={{ padding: spacing.lg }}>
+          <SkeletonList />
+        </View>
+      ) : notFound ? (
+        <EmptyState tone="grey" icon={History} title="Entry not found" message="This audit entry doesn't exist." />
+      ) : (
+        <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />
+      )}
+    </Screen>
+  );
+}
+
+function EntryView({ e }: { e: AuditEvent }) {
   const d = asObj(e.detail);
   const json = prettyDetail(e.detail);
   const alertId = e.targetType === "Alert" ? e.targetId : null;
